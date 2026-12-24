@@ -1,6 +1,12 @@
 # Lộ trình .NET backend
 
-Trang tự học ASP.NET Core cho dev React: lộ trình 16 tuần, bài tập, quiz, thẻ nhớ, phòng tập trung có bộ đếm giờ.
+Trang tự học ASP.NET Core cho dev React: lộ trình 16 tuần, bài học, bài tập, quiz, thẻ nhớ, phòng tập trung có bộ đếm giờ.
+
+## Bài học
+
+Mỗi module có một bài học Markdown trong `lessons/<id>.md` (ví dụ `lessons/c1.md`, `lessons/a2.md`). Id của module nằm trong mảng `PHASES` ở `index.html`. Sửa hoặc viết thêm thẳng vào file Markdown, push lên là trang cập nhật.
+
+Cú pháp hỗ trợ: `##`/`###` tiêu đề, đoạn văn, `- ` danh sách, `1. ` danh sách số, bảng `| a | b |`, khối code ```` ``` ````, `> ` hộp ghi chú, `**đậm**`, `` `code` ``, `[link](https://...)`.
 
 - Trên claude.ai: tiến độ lưu vào tài khoản Claude, có Mentor AI.
 - Trên GitHub Pages: tiến độ lưu vào Firestore (Firebase), đăng nhập bằng Google. Mentor AI không chạy ở đây.
