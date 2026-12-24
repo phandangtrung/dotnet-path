@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lộ trình .NET backend</title>
+<meta name="claude:search" content="Ứng dụng tự học ASP.NET Core cho lập trình viên React muốn ứng tuyển backend .NET junior. Có lộ trình 16 tuần theo module, bài tập có thể đánh dấu, quiz, thẻ nhớ lặp lại ngắt quãng, bài dịch code JavaScript sang C#, mentor AI và phòng tập trung với bộ đếm Pomodoro, điểm XP, chuỗi ngày và huy hiệu. Giao diện trắng đen, mảng xám bê tông và một điểm nhấn vàng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f1f1ee);--mute:light-dark(#55554f,#a9a9a3);--plane:light-dark(#d8d8d4,#2a2a28);--plane2:light-dark(#ececea,#222220);--line:light-dark(#111,#f1f1ee);--soft:light-dark(#c4c4bf,#3a3a37);--y:#ffe600;--ok:light-dark(#1d6b3a,#7fd49b);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
+h2{font-size:clamp(28px,4vw,44px)}
+h3{font-size:20px;line-height:1.2}
+p{margin:.4em 0}
+a{color:inherit}
+pre,.scroll{overflow-x:auto}
+pre{background:var(--plane2);padding:12px 14px;border-radius:6px;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;margin:8px 0;white-space:pre}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+html{scroll-padding-top:72px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:2px solid var(--line);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:700}
+button:hover{background:var(--plane2)}
+button.pri{background:var(--y);color:#111;border-color:#111}
+button.ghost{border-color:transparent;background:transparent;text-decoration:underline;padding:0 8px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input[type=text],input[type=number],select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:2px solid var(--soft);border-radius:6px;background:var(--bg);width:100%}
+textarea{min-height:120px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px}
+input[type=checkbox]{width:22px;height:22px;accent-color:#111;flex:none;margin:2px 0 0}
+label{cursor:pointer}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1.5px solid var(--soft);border-radius:99px;font-size:14px;white-space:nowrap}
+.bar{height:10px;background:var(--plane);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ink);border-radius:99px}
+
+/* header */
+header{border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px}
+.brand{font-weight:800;font-size:18px;white-space:nowrap}
+nav{display:flex;gap:4px;flex:1}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:700;white-space:nowrap}
+nav a.on{background:var(--ink);color:var(--bg)}
+.me{display:flex;gap:8px;align-items:center;font-size:14px;white-space:nowrap}
+.me b{font-size:16px}
+@media(max-width:700px){header{position:static}nav{order:3;flex-basis:100%}}
+
+.view{display:none}.view.on{display:block}
+
+/* today */
+.today{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;border-bottom:2px solid var(--line)}
+@media(max-width:900px){.today{grid-template-columns:minmax(0,1fr)}}
+.timer{background:var(--plane);display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.timer h1{font-size:clamp(30px,4vw,44px)}
+.modes{justify-content:center}
+.modes button{min-height:40px;padding:0 12px;font-size:15px}
+.modes button.on{background:var(--ink);color:var(--bg)}
+.ring{position:relative;width:min(340px,78vw);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .trk{stroke:var(--soft)}
+.ring .prog{stroke:var(--y);transition:stroke-dashoffset .3s linear}
+.ring .edge{stroke:var(--ink)}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:18%}
+.digits{font:800 clamp(56px,11vw,84px)/1 "Hanken Grotesk",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.phase{font-weight:700}
+.cheer{min-height:3em;max-width:34em;font-size:17px}
+.taskbox{width:min(460px,100%);text-align:start}
+.taskbox label{font-size:14px;font-weight:700}
+.ctrl{justify-content:center}
+.ctrl .pri{min-width:150px;font-size:18px}
+.park{width:min(460px,100%);text-align:start}
+.park ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+.amb{justify-content:center;font-size:15px}
+.amb select{width:auto;min-height:40px}
+.amb input[type=range]{width:110px;accent-color:#111}
+.side{display:flex;flex-direction:column;gap:26px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat b{display:block;font-size:clamp(30px,4vw,42px);line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--mute)}
+.stat .bar{margin-top:8px}
+.next li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--soft)}
+.next ul{list-style:none;margin:6px 0 0;padding:0}
+.next li span{flex:1}
+.next li button{min-height:36px;font-size:14px;padding:0 10px}
+.week{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:10px}
+.week div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:13px}
+.week i{display:block;width:100%;background:var(--ink);border-radius:4px 4px 0 0;min-height:2px}
+.week .t i{background:var(--y);outline:2px solid #111}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{padding:6px 10px;border:2px solid var(--ink);border-radius:6px;font-size:14px;font-weight:700}
+.badge.off{border-color:var(--soft);color:var(--mute);font-weight:500}
+.log li{padding:6px 0;border-bottom:1px solid var(--soft);font-size:15px}
+.log ul{list-style:none;padding:0;margin:6px 0 0}
+
+/* roadmap */
+.rhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:24px;align-items:end}
+@media(max-width:800px){.rhead{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(48px,8vw,96px);font-weight:800;line-height:.9}
+.steps{display:flex;gap:4px;margin-top:22px}
+.steps a{flex:1;text-decoration:none;font-size:13px;line-height:1.2}
+.steps a i{display:block;height:10px;background:var(--plane);border-radius:2px;margin-bottom:6px;overflow:hidden}
+.steps a i b{display:block;height:100%;background:var(--ink)}
+.phaseblk{border-top:2px solid var(--line);padding-top:22px;margin-top:30px}
+.phaseblk .ph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.phaseblk .why{max-width:70ch}
+details.mod{border:2px solid var(--soft);border-radius:8px;margin-top:12px;background:var(--bg)}
+details.mod[open]{border-color:var(--ink)}
+details.mod summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+details.mod summary::-webkit-details-marker{display:none}
+details.mod summary h3{flex:1 1 260px}
+.done-mark{font-weight:800}
+.modbody{padding:0 16px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:800px){.modbody{grid-template-columns:minmax(0,1fr)}}
+.bridge{background:var(--plane);padding:12px 14px;border-radius:6px}
+.bridge b{display:block;font-size:14px}
+.modbody ul{margin:6px 0;padding-left:20px}
+.ex{list-style:none;padding:0!important}
+.ex li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--soft)}
+.ex li.ck span{text-decoration:line-through;color:var(--mute)}
+.lbl{font-weight:800;font-size:15px;margin-top:10px}
+.skim{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* practice */
+.tabs{display:flex;gap:6px;margin:18px 0 22px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.card{border:2px solid var(--ink);border-radius:10px;padding:clamp(16px,3vw,28px);max-width:860px}
+.q{font-size:20px;font-weight:700;margin-bottom:14px}
+.ans{display:grid;gap:8px}
+.ans button{text-align:start;font-weight:500;padding:10px 14px;height:auto;line-height:1.4}
+.ans button.ok{background:light-dark(#d6f2df,#173a24);border-color:var(--ok)}
+.ans button.no{background:light-dark(#f8d9d6,#3d1a17);border-color:var(--bad)}
+.expl{margin-top:14px;padding:12px 14px;background:var(--plane);border-radius:6px}
+.flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.flash .f{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.15}
+.flash .b{font-size:18px}
+.boxes{display:flex;gap:6px;margin-top:14px}
+.boxes div{flex:1;text-align:center;font-size:13px}
+.boxes i{display:block;background:var(--plane);border-radius:4px;margin-bottom:4px;height:46px;position:relative}
+.boxes i b{position:absolute;left:0;right:0;bottom:0;background:var(--ink);border-radius:4px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:800px){.tr{grid-template-columns:minmax(0,1fr)}}
+.copy{float:right;min-height:32px;font-size:13px;padding:0 10px}
+
+/* mentor */
+.mentor{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.mentor{grid-template-columns:minmax(0,1fr)}}
+.modelist{display:grid;gap:8px}
+.modelist button{text-align:start;height:auto;padding:10px 14px;line-height:1.3}
+.modelist button small{display:block;font-weight:500;color:var(--mute);font-size:14px}
+.modelist button.on{background:var(--ink);color:var(--bg)}
+.modelist button.on small{color:var(--bg);opacity:.8}
+.chat{display:flex;flex-direction:column;gap:12px;min-height:240px;max-height:62vh;overflow:auto;padding:4px}
+.msg{padding:12px 14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{background:var(--plane);align-self:flex-end;max-width:85%}
+.msg.a{border:2px solid var(--soft)}
+.msg pre{white-space:pre}
+
+/* career */
+.ready{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:2px solid var(--line)}
+@media(max-width:800px){.ready{grid-template-columns:minmax(0,1fr)}}
+.ready .l{background:var(--plane)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:16px}
+.proj{border:2px solid var(--ink);border-radius:10px;padding:18px}
+.proj ul{padding-left:18px;margin:8px 0}
+.cl{list-style:none;padding:0;margin:10px 0 0;columns:2 300px;column-gap:28px}
+.cl li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;break-inside:avoid}
+details.iq{border-bottom:1px solid var(--soft);padding:10px 0}
+details.iq summary{cursor:pointer;font-weight:700}
+details.iq .a{padding:8px 0 4px}
+
+/* overlay */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov.on{display:flex}
+.dlg{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,28px);width:min(560px,100%);max-height:92vh;overflow:auto}
+.dlg h3{font-size:26px;margin-bottom:8px}
+.stars{display:flex;gap:6px}
+.stars button{min-width:44px;padding:0}
+.stars button.on{background:var(--ink);color:var(--bg)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-weight:700;z-index:30;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+footer{border-top:2px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">Lộ trình .NET backend</div>
+  <nav class="scroll" id="nav">
+    <a href="#today" data-v="today">Tập trung</a>
+    <a href="#roadmap" data-v="roadmap">Lộ trình</a>
+    <a href="#practice" data-v="practice">Luyện tập</a>
+    <a href="#mentor" data-v="mentor">Mentor AI</a>
+    <a href="#career" data-v="career">Sẵn sàng đi làm</a>
+  </nav>
+  <div class="me"><span id="hdrLevel">Cấp 1</span><b id="hdrXp">0 XP</b><span class="chip" id="hdrStreak">Chuỗi 0 ngày</span></div>
+</div></header>
+
+<main>
+<!-- TODAY -->
+<section class="view" id="v-today">
+  <div class="today">
+    <div class="timer band">
+      <h1>Phiên học tiếp theo</h1>
+      <div class="row modes" id="modes"></div>
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="trk" cx="50" cy="50" r="44" fill="none" stroke-width="7"/>
+          <circle class="prog" id="prog" cx="50" cy="50" r="44" fill="none" stroke-width="7" stroke-dasharray="276.46" stroke-dashoffset="276.46" stroke-linecap="round"/>
+          <circle class="edge" cx="50" cy="50" r="48.6" fill="none" stroke-width=".8"/>
+        </svg>
+        <div class="mid">
+          <div class="phase" id="phaseLbl">Tập trung</div>
+          <div class="digits" id="digits" aria-live="off">25:00</div>
+          <div class="small mute" id="comboLbl">Chuỗi phiên x1</div>
+        </div>
+      </div>
+      <p class="cheer" id="cheer">Chưa cần hứng thú. Chỉ cần bấm bắt đầu, phần còn lại tự đến.</p>
+      <div class="taskbox">
+        <label for="task">Phiên này mình sẽ làm</label>
+        <input type="text" id="task" list="taskList" placeholder="Ví dụ: Middleware đo thời gian request">
+        <datalist id="taskList"></datalist>
+      </div>
+      <div class="row ctrl">
+        <button class="pri" id="btnStart">Bắt đầu</button>
+        <button id="btnFive" title="Cam kết chỉ 5 phút">Chỉ 5 phút thôi</button>
+        <button id="btnStop">Kết thúc sớm</button>
+        <button class="ghost" id="btnReset">Đặt lại</button>
+      </div>
+      <div class="park">
+        <label for="distIn" class="small"><b>Bãi đỗ ý nghĩ.</b> Chợt nhớ việc khác? Ghi ở đây rồi quay lại học.</label>
+        <div class="row"><input type="text" id="distIn" placeholder="Ví dụ: trả lời tin nhắn của team" style="flex:1"><button id="distAdd">Ghi</button></div>
+        <ul id="distList"></ul>
+      </div>
+      <div class="row amb">
+        <label for="amb">Âm nền</label>
+        <select id="amb"><option value="">Tắt</option><option value="brown">Tiếng ồn nâu</option><option value="rain">Mưa</option><option value="fan">Quạt máy</option></select>
+        <input type="range" id="vol" min="0" max="100" value="40" aria-label="Âm lượng">
+        <label class="row" style="gap:6px"><input type="checkbox" id="autoBreak" checked> Tự chạy giờ nghỉ</label>
+      </div>
+    </div>
+
+    <div class="band side">
+      <div class="stats">
+        <div class="stat"><b id="stMin">0</b><span id="stMinLbl">/ 60 phút hôm nay</span><div class="bar"><i id="stMinBar" style="width:0"></i></div></div>
+        <div class="stat"><b id="stStreak">0</b><span>ngày liên tiếp</span></div>
+        <div class="stat"><b id="stLvl">1</b><span id="stLvlLbl">Người mới C#</span><div class="bar"><i id="stXpBar" style="width:0"></i></div></div>
+      </div>
+
+      <div class="next">
+        <h3>Việc tiếp theo trong lộ trình</h3>
+        <ul id="nextList"></ul>
+      </div>
+
+      <div>
+        <div class="row" style="justify-content:space-between"><h3>Thử thách hôm nay</h3><span class="chip">+30 XP</span></div>
+        <div id="daily" style="margin-top:8px"></div>
+      </div>
+
+      <div>
+        <h3>Đang chán?</h3>
+        <p class="mute small">Chán thường là do một việc quá dài hoặc quá khó. Đổi dạng bài, đừng bỏ.</p>
+        <div class="row"><button id="btnBored">Gợi ý cho mình một việc khác</button></div>
+        <p id="boredOut" style="margin-top:10px;font-weight:700"></p>
+      </div>
+
+      <div>
+        <h3>7 ngày qua</h3>
+        <div class="week" id="week"></div>
+      </div>
+
+      <div class="log">
+        <h3>Phiên gần đây</h3>
+        <ul id="logList"></ul>
+      </div>
+
+      <div>
+        <h3>Huy hiệu</h3>
+        <div class="badges" id="badges" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="view" id="v-roadmap">
+  <div class="band"><div class="wrap">
+    <div class="rhead">
+      <div>
+        <h2>16 tuần từ React sang backend .NET junior</h2>
+        <p class="mute" style="max-width:70ch">Theo đúng thứ tự 34 section của khoá “ASP.NET Core 10 True Ultimate Guide”, nhưng rút gọn phần bạn đã biết (HTML, view, frontend), dạy C# qua so sánh với TypeScript, thay Angular bằng React, và thêm phần khoá không có mà nhà tuyển dụng hỏi: SQL, Docker, CI/CD, deploy. Nhịp gợi ý: 60 đến 90 phút mỗi ngày.</p>
+      </div>
+      <div><div class="big" id="rmPct">0%</div><div class="mute">bài tập đã xong (<span id="rmCount">0/0</span>)</div></div>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div id="phases"></div>
+  </div></div>
+</section>
+
+<!-- PRACTICE -->
+<section class="view" id="v-practice">
+  <div class="band"><div class="wrap">
+    <h2>Luyện tập</h2>
+    <p class="mute">Ngắn, nhanh, có phản hồi ngay. Mỗi lượt 5 đến 10 phút là đủ.</p>
+    <div class="tabs row" id="ptabs">
+      <button data-p="quiz" class="on">Quiz và đoán output</button>
+      <button data-p="cards">Thẻ nhớ</button>
+      <button data-p="trans">Dịch React sang C#</button>
+    </div>
+    <div id="p-quiz">
+      <div class="row" style="margin-bottom:14px"><label for="qFilter"><b>Chủ đề</b></label><select id="qFilter" style="width:auto;max-width:100%"></select><span class="chip" id="qScore">0/0 đúng</span></div>
+      <div class="card" id="qCard"></div>
+    </div>
+    <div id="p-cards" hidden>
+      <div class="card flash" id="fCard"></div>
+      <div class="boxes" id="fBoxes" style="max-width:860px"></div>
+      <p class="mute small" style="max-width:860px">Hộp Leitner: nhớ thì thẻ lên hộp cao hơn và quay lại sau 1, 3, 7, 14 ngày; quên thì về hộp 1.</p>
+    </div>
+    <div id="p-trans" hidden>
+      <div class="row" style="margin-bottom:12px"><button id="tPrev">Bài trước</button><b id="tPos"></b><button id="tNext">Bài sau</button></div>
+      <div id="tBody"></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- MENTOR -->
+<section class="view" id="v-mentor">
+  <div class="band"><div class="wrap">
+    <h2>Mentor AI</h2>
+    <p class="mute" style="max-width:70ch">Mentor biết bạn là dev React và biết bạn đang ở module nào. Nó giải thích bằng so sánh với React và Node, review code như senior, và phỏng vấn thử như nhà tuyển dụng.</p>
+    <p id="mOff" class="expl" hidden>Mentor AI chỉ chạy khi mở trang này trên claude.ai và đã đăng nhập. Các phần khác vẫn dùng bình thường.</p>
+    <div class="mentor" style="margin-top:18px">
+      <div class="modelist" id="mModes"></div>
+      <div>
+        <div class="chat" id="chat"></div>
+        <label for="mIn" class="small"><b id="mHint">Bạn muốn hỏi gì?</b></label>
+        <textarea id="mIn" placeholder="Ví dụ: Scoped lifetime khác gì useMemo?"></textarea>
+        <div class="row" style="margin-top:8px"><button class="pri" id="mSend">Gửi</button><button id="mStop" disabled>Dừng</button><button class="ghost" id="mNew">Cuộc trò chuyện mới</button></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- CAREER -->
+<section class="view" id="v-career">
+  <div class="ready">
+    <div class="band l">
+      <h2>Mức sẵn sàng ứng tuyển</h2>
+      <div class="big" id="readyPct" style="margin-top:16px">0%</div>
+      <p id="readyMsg" style="max-width:40ch;font-size:18px"></p>
+      <p class="mute small">Tính từ: 60% bài tập trong lộ trình, 25% danh sách kỹ năng bên dưới, 15% số câu phỏng vấn đã luyện.</p>
+    </div>
+    <div class="band">
+      <h3>Nhà tuyển dụng junior .NET thường kiểm tra</h3>
+      <ul class="cl" id="checks"></ul>
+    </div>
+  </div>
+  <div class="band"><div class="wrap">
+    <h2>3 dự án cho portfolio</h2>
+    <p class="mute" style="max-width:70ch">Hai dự án đầu bám theo khoá học, dự án thứ ba tận dụng thế mạnh React của bạn: một hệ thống full-stack hoàn chỉnh mà ít ứng viên junior backend có.</p>
+    <div class="grid3" id="projects"></div>
+  </div></div>
+  <div class="band" style="border-top:2px solid var(--line)"><div class="wrap">
+    <h2>Câu hỏi phỏng vấn thường gặp</h2>
+    <p class="mute">Tự trả lời thành tiếng trước, rồi mới mở đáp án. Đánh dấu khi bạn trả lời trôi chảy.</p>
+    <div id="iqs" style="max-width:900px;margin-top:10px"></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap row" style="justify-content:space-between">
+  <span class="small mute" id="syncLbl">Đang tải tiến độ…</span>
+  <div class="row">
+    <label for="goal" class="small">Mục tiêu mỗi ngày (phút)</label><input type="number" id="goal" min="10" max="480" step="5" value="60" style="width:100px">
+    <button id="btnLogin" hidden>Đăng nhập Google</button><button id="btnLogout" class="ghost" hidden>Đăng xuất</button>
+    <button id="btnExport">Sao chép bản sao lưu</button>
+    <button id="btnImport">Khôi phục</button>
+  </div>
+</div></footer>
+
+<div class="ov" id="ovEnd"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="endT">
+  <h3 id="endT">Xong một phiên</h3>
+  <p id="endSum"></p>
+  <label for="endNote"><b>Một câu: bạn vừa hiểu thêm điều gì?</b></label>
+  <textarea id="endNote" style="min-height:80px;font-family:inherit" placeholder="Ví dụ: Scoped service sống trong 1 request, nên DbContext là scoped."></textarea>
+  <p style="margin-top:12px"><b>Mức tập trung</b></p>
+  <div class="stars" id="endStars"></div>
+  <div class="row" style="margin-top:18px"><button class="pri" id="endSave">Lưu và nghỉ</button><button id="endMore" hidden>Lưu và học tiếp 20 phút</button></div>
+</div></div>
+
+<div class="ov" id="ovImp"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="impT">
+  <h3 id="impT">Khôi phục từ bản sao lưu</h3>
+  <p class="mute small">Dán đoạn JSON đã sao chép trước đó. Tiến độ hiện tại sẽ bị thay thế.</p>
+  <textarea id="impIn"></textarea>
+  <div class="row" style="margin-top:12px"><button class="pri" id="impOk">Khôi phục</button><button id="impNo">Huỷ</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+"use strict";
+/* ========================= CONTENT ========================= */
+const PHASES = [
+ {id:"p1", n:"C# cho người viết TypeScript", w:"Tuần 1–2", sec:"Section 31 (C# Essentials) — kéo lên đầu", why:"Khoá để C# ở cuối như phần tuỳ chọn. Với bạn thì ngược lại: học C# trước qua so sánh với TS giúp mọi section sau dễ hơn nhiều. Bạn đã hiểu lập trình, nên chỉ cần học cái khác.", mods:[
+  {id:"c1", t:"Cú pháp và hệ kiểu: từ TS sang C#", sec:["31"], br:"let/const → var/const; interface của TS là structural (giống hình là được), của C# là nominal (phải khai báo implement). string | null ↔ string? khi bật nullable. Spread {...u, name} ↔ with-expression của record.", learn:["Cài .NET 10 SDK, VS Code + C# Dev Kit hoặc Rider; dotnet new, dotnet run, dotnet watch (≈ nodemon)","Value type (int, struct) và reference type (class, string)","Nullable reference types, ?. và ??","string interpolation $\"...\", record, enum","switch expression và pattern matching"], ex:[
+    ["Cài SDK, tạo console app bằng dotnet new console, chạy bằng dotnet watch","Viết lại 3 hàm util bạn hay dùng ở FE (formatCurrency, slugify, debounce-like) sang C#","Tạo record Product và class ProductClass, so sánh == giữa hai bản sao để thấy value vs reference equality","Viết hàm phân loại HTTP status bằng switch expression (2xx, 4xx, 5xx)"]], out:"Một console app nhỏ trên GitHub, đọc được code C# cơ bản không cần tra."},
+  {id:"c2", t:"OOP, interface, generics", sec:["31"], br:"Props interface ↔ interface C#; generic component <T> ↔ List<T>, Repository<T>. Khác lớn nhất: C# dùng class và kế thừa nhiều hơn hẳn React hiện đại, nên đây là phần cần luyện tay.", learn:["Class, constructor, primary constructor, property { get; set; init; }","Access modifier: public, private, protected, internal","abstract class và interface, khi nào dùng cái nào","Generics và constraint where T : class","Extension method (≈ thêm method vào prototype nhưng an toàn)"], ex:[
+    ["Interface IShape với Area(); class Circle, Rectangle; in tổng diện tích một danh sách IShape","Viết Result<T> (Success/Error) giống {data, error} của React Query","Viết extension method ToSlug() cho string","Viết generic InMemoryRepository<T> có Add, GetById, GetAll"]], out:"Hiểu vì sao code .NET có nhiều interface và tự viết được generic class."},
+  {id:"c3", t:"LINQ và collections", sec:["31"], br:".map → Select, .filter → Where, .reduce → Aggregate/Sum, .find → FirstOrDefault, .some → Any, .flatMap → SelectMany. Khác biệt: LINQ chạy lười (deferred) như generator, chỉ chạy khi bạn duyệt hoặc gọi ToList().", learn:["List<T>, Dictionary<K,V>, HashSet<T>, mảng","IEnumerable<T> và deferred execution","Where, Select, OrderBy, GroupBy, Join, Any, All, Sum, Distinct","Query syntax so với method syntax (dùng method syntax là chính)"], ex:[
+    ["Tạo danh sách 20 đơn hàng giả, viết 10 truy vấn LINQ: tổng doanh thu, top 3 khách, nhóm theo tháng…","Chứng minh deferred execution: tạo query, thêm phần tử, rồi đếm","Làm 3 bài trong tab Dịch React sang C#"]], out:"Viết LINQ tự nhiên như viết array method trong JS."},
+  {id:"c4", t:"async/await, Task và exception", sec:["31"], br:"Promise ↔ Task, Promise.all ↔ Task.WhenAll, AbortController ↔ CancellationToken. Khác lớn: .NET có thread pool thật; chặn bằng .Result hay .Wait() có thể làm treo server.", learn:["Task, Task<T>, async all the way","Task.WhenAll, Task.WhenAny","CancellationToken và timeout","try/catch/finally, custom exception","IDisposable và using (≈ hàm cleanup của useEffect)"], ex:[
+    ["Giả lập 3 lời gọi API bằng Task.Delay, chạy song song bằng Task.WhenAll và đo thời gian","Thêm timeout 2 giây bằng CancellationTokenSource","Tạo custom exception NotFoundException và bắt nó ở hàm gọi"]], out:"Giải thích được vì sao async trong .NET khác với event loop của Node."}
+ ]},
+ {id:"p2", n:"Nền tảng ASP.NET Core", w:"Tuần 3–4", sec:"Section 2–7", why:"Đây là xương sống của mọi câu hỏi phỏng vấn. Bạn đã quen Express hoặc Next.js API route, nên mỗi khái niệm đều có chỗ bám.", mods:[
+  {id:"a1", t:"Bắt đầu và HTTP", sec:["2","3"], br:"Program.cs ≈ server.js của Express. Kestrel ≈ http server của Node. Bạn đã gọi HTTP hàng ngày từ FE; giờ bạn đứng ở phía trả lời.", learn:["dotnet new web, cấu trúc project, launchSettings.json","Request: method, path, query, header, body","Response: status code, header, content type","Dùng file .http trong VS Code hoặc Postman"], ex:[
+    ["Math app của khoá: GET /?firstNumber=10&secondNumber=5&operation=add trả kết quả","Trả 400 kèm thông báo rõ khi thiếu hoặc sai tham số","Đọc header User-Agent và trả lại trong response"]], out:"Math app chạy được, đúng status code cho mọi trường hợp."},
+  {id:"a2", t:"Middleware", sec:["4"], br:"app.Use((ctx, next) => …) ≈ app.use((req, res, next) => …) của Express. Thứ tự đăng ký chính là thứ tự pipeline; code sau await next() chạy khi response quay về.", learn:["Use, Run, Map, UseWhen","Middleware dạng class có InvokeAsync","Thứ tự chuẩn: exception → HTTPS → static → routing → CORS → auth → endpoints","Short-circuit pipeline"], ex:[
+    ["Middleware đo thời gian xử lý và gắn header X-Elapsed-Ms","Bài tập khoá: middleware nhận POST form email/password và trả lỗi nếu sai","Đổi thứ tự 2 middleware và ghi lại điều khác đi"]], out:"Vẽ lại được pipeline của app trên giấy."},
+  {id:"a3", t:"Routing", sec:["5"], br:"Giống React Router: route param, optional param, wildcard. Khác: có constraint kiểu {id:int} chặn ngay từ routing.", learn:["Endpoint routing: UseRouting và MapGet/MapPost","Route parameter, default, optional","Constraint: int, alpha, range, regex, custom constraint","Attribute routing (dùng nhiều nhất với controller)"], ex:[
+    ["Countries app của khoá: /countries, /countries/{id:int:range(1,100)}","Viết custom constraint cho mã quốc gia 2 chữ cái","Thử URL sai và xem response 404"]], out:"Countries app với đủ constraint."},
+  {id:"a4", t:"Controller và IActionResult", sec:["6"], br:"Controller ≈ một file gom các route handler. return Ok(x) ≈ res.status(200).json(x). [ApiController] bật sẵn nhiều quy ước tốt.", learn:["ControllerBase và Controller","Ok, NotFound, BadRequest, Created, NoContent, File, Redirect","ActionResult<T>","Primary constructor để inject service"], ex:[
+    ["Bank app của khoá: /account-details, /account-statement (trả file PDF), /get-current-balance/{accountNumber}","Trả đúng 404 cho tài khoản không tồn tại","Viết lại một endpoint bằng ActionResult<T>"]], out:"Bank app đúng mọi status code."},
+  {id:"a5", t:"Model binding và validation", sec:["7"], br:"DataAnnotations ≈ zod schema nhưng chạy ở server; ModelState ≈ formState.errors của react-hook-form. Validate ở FE chỉ là UX, validate ở BE mới là bảo mật.", learn:["[FromRoute], [FromQuery], [FromBody], [FromHeader], [FromForm]","Required, StringLength, Range, EmailAddress, RegularExpression","Custom ValidationAttribute và IValidatableObject","ProblemDetails, ValidationProblemDetails; biết tên FluentValidation"], ex:[
+    ["e-Commerce Orders app của khoá: POST /order, InvoicePrice phải bằng tổng giá sản phẩm","Viết custom attribute MinimumYear cho ngày sinh","Gọi API từ một form React nhỏ và hiển thị lỗi từ ValidationProblemDetails"]], out:"Orders app trả lỗi validation đúng chuẩn."}
+ ]},
+ {id:"p3", n:"MVC và Razor: lướt nhanh", w:"Tuần 5 (nửa tuần)", sec:"Section 8–11, 17", why:"Vị trí junior backend phần lớn làm Web API, còn frontend đã có React. Học đủ để đọc và sửa được code MVC cũ ở công ty, không cần thành thạo.", mods:[
+  {id:"v1", skim:1, t:"Razor view, layout, partial, view component, tag helper", sec:["8","9","10","11","17"], br:"Razor ≈ JSX render ở server. Layout ≈ layout component. Partial view ≈ component chỉ nhận props. View component ≈ component tự lấy dữ liệu. Tag helper ≈ component có sẵn như <Link>.", learn:["Cú pháp Razor: @model, @foreach, @if","_Layout.cshtml, RenderBody, section","Partial view và ViewData/ViewBag/strongly-typed model","View component","Tag helper: asp-for, asp-action, asp-validation-for"], ex:[
+    ["Weather app của khoá: danh sách thành phố và trang chi tiết","Tách thẻ thời tiết thành partial view, đổi màu theo nhiệt độ","Đọc một trang CRUD MVC có sẵn và giải thích luồng dữ liệu"]], out:"Đọc hiểu được project MVC cũ."}
+ ]},
+ {id:"p4", n:"DI, môi trường và cấu hình", w:"Tuần 5–6", sec:"Section 12–14", why:"Câu hỏi phỏng vấn số một của .NET là DI lifetime. Học kỹ ở đây, đừng lướt.", mods:[
+  {id:"d1", t:"Dependency Injection", sec:["12"], br:"≈ Context Provider của React nhưng ở cấp app và có vòng đời. Thay vì useContext trong component, bạn nhận dependency qua constructor.", learn:["IServiceCollection: AddTransient, AddScoped, AddSingleton","Vòng đời: mỗi lần resolve, mỗi request, cả app","Captive dependency và vì sao nguy hiểm","IServiceScopeFactory cho background job","Inversion of Control, biết tên Autofac"], ex:[
+    ["Đăng ký 3 service, mỗi service in Guid riêng; gọi 2 request và so sánh","Cố ý inject scoped vào singleton, đọc lỗi khi bật ValidateScopes","Tách ICitiesService và CitiesService, inject vào controller"]], out:"Giải thích 3 lifetime trong 1 phút kèm ví dụ dùng sai."},
+  {id:"d2", t:"Environments, configuration và HttpClient", sec:["13","14"], br:"appsettings.Development.json ≈ .env.development. Options pattern ≈ config có kiểu. user-secrets ≈ .env.local không commit.", learn:["ASPNETCORE_ENVIRONMENT, IWebHostEnvironment","IConfiguration, thứ tự nguồn cấu hình","Options pattern: IOptions, IOptionsSnapshot, IOptionsMonitor","dotnet user-secrets","IHttpClientFactory, typed client"], ex:[
+    ["Stocks app bước 1: gọi Finnhub API lấy giá cổ phiếu (khoá dùng Finnhub)","Lưu API key bằng user-secrets, đọc qua Options pattern","Hiển thị khác nhau ở Development và Production"]], out:"Service gọi API ngoài, không lộ khoá trên git."}
+ ]},
+ {id:"p5", n:"Dữ liệu: CRUD và EF Core", w:"Tuần 7–8", sec:"Section 16, 18", why:"Backend là dữ liệu. Ở đây bạn cũng ôn SQL, thứ khoá học không dạy kỹ nhưng bài test tuyển dụng gần như luôn có.", mods:[
+  {id:"e1", t:"CRUD, DTO và service layer", sec:["16"], br:"DTO ≈ type của response API bạn hay định nghĩa ở FE. Entity là hình dạng trong DB, DTO là hợp đồng với client; đừng trộn hai thứ.", learn:["Entity và DTO (AddRequest, UpdateRequest, Response)","Service layer, map thủ công bằng extension method","Tìm kiếm, sắp xếp, phân trang","Biết tên AutoMapper/Mapster"], ex:[
+    ["Contacts Manager của khoá: CRUD Persons và Countries với service in-memory","Thêm tìm kiếm theo tên và sắp xếp theo cột","Thêm phân trang trả về totalCount"]], out:"Service CRUD sạch, tách entity và DTO."},
+  {id:"e2", t:"Entity Framework Core và SQL", sec:["18"], br:"≈ Prisma: DbContext ≈ PrismaClient, DbSet ≈ model, migration ≈ prisma migrate. Trên macOS không có LocalDB: chạy SQL Server hoặc PostgreSQL bằng Docker.", learn:["DbContext, DbSet, Fluent API, seed data","Migration: add, update, remove","Quan hệ 1-n, n-n, Include, tránh N+1","AsNoTracking, IQueryable và SQL được sinh ra","Ôn SQL: JOIN, GROUP BY, index, transaction","Xuất CSV/Excel (khoá có làm)"], ex:[
+    ["Chạy SQL Server bằng docker run, kết nối bằng Azure Data Studio hoặc DBeaver","Chuyển Contacts Manager sang EF Core với migration","Bật log SQL, cố ý tạo N+1 rồi sửa bằng Include","Viết 10 câu SQL thuần trên cùng DB (JOIN, GROUP BY, HAVING)"]], out:"App CRUD dùng DB thật, đọc được SQL mà EF sinh ra."}
+ ]},
+ {id:"p6", n:"Kiểm thử", w:"Tuần 9", sec:"Section 15, 19", why:"Junior biết viết test là điểm cộng rất rõ trong CV. Bạn đã quen Jest, nên chỉ là đổi cú pháp.", mods:[
+  {id:"t1", t:"xUnit, Moq, repository pattern, integration test", sec:["15","19"], br:"xUnit ≈ Jest, [Theory] ≈ test.each, Moq ≈ jest.fn() và jest.mock, FluentAssertions ≈ expect().toBe(). WebApplicationFactory ≈ supertest.", learn:["[Fact], [Theory], [InlineData], AAA","Repository pattern để tách EF khỏi service","Moq: Setup, Returns, Verify","AutoFixture, FluentAssertions","Integration test với WebApplicationFactory"], ex:[
+    ["Viết 10 unit test cho PersonsService, mock IPersonsRepository","Viết 1 integration test: GET /persons trả 200 và đúng JSON","Chạy dotnet test trong terminal và xem coverage"]], out:"Contacts Manager có bộ test xanh."}
+ ]},
+ {id:"p7", n:"Sẵn sàng production", w:"Tuần 10", sec:"Section 20–22", why:"Đây là phần phân biệt người làm tutorial và người từng chạy app thật: log, lỗi, và xử lý chung cho mọi request.", mods:[
+  {id:"g1", t:"Logging và Serilog", sec:["20"], br:"Như console.log nhưng có cấu trúc, có cấp độ và có nơi lưu, gần với những gì Sentry hay Datadog cho bạn thấy ở FE.", learn:["ILogger<T>, log level","Structured logging bằng message template","Serilog: sink Console, File, Seq","HTTP logging, request id"], ex:[
+    ["Cài Serilog, ghi ra console và file theo ngày","Chạy Seq bằng Docker và tìm log theo PersonId","Ghi log mức Warning khi tìm không thấy dữ liệu"]], out:"Log có cấu trúc, truy vấn được."},
+  {id:"g2", t:"Filters và xử lý lỗi", sec:["21","22"], br:"Filter ≈ HOC bọc quanh một nhóm action. Global exception handler ≈ Error Boundary nhưng ở server.", learn:["Authorization, resource, action, exception, result filter","Thứ tự filter, filter có DI (TypeFilter, ServiceFilter)","Middleware xử lý lỗi toàn cục, IExceptionHandler (.NET 8+)","ProblemDetails cho lỗi API"], ex:[
+    ["Action filter gắn header và log tham số","Exception handler toàn cục trả ProblemDetails, ẩn stack trace ở Production","Map NotFoundException sang 404, ValidationException sang 400"]], out:"Mọi lỗi của API trả JSON nhất quán."}
+ ]},
+ {id:"p8", n:"Kiến trúc", w:"Tuần 11", sec:"Section 23–24", why:"Khoá gọi phần này là kỹ năng cấp senior. Với junior, bạn cần giải thích được và làm theo được trong codebase có sẵn.", mods:[
+  {id:"s1", t:"SOLID và Clean Architecture", sec:["23","24"], br:"Giống cách bạn tách hooks, services và components ở FE. Dependency Inversion: phần lõi không biết EF hay ASP.NET, chỉ biết interface.", learn:["S, O, L, I, D với ví dụ C# cụ thể","Core (entity, DTO, service, interface repo), Infrastructure (EF, repo), UI (controller)","Quy tắc phụ thuộc chỉ hướng vào trong","Project reference và solution nhiều project"], ex:[
+    ["Tách Contacts Manager thành Core, Infrastructure, UI và Tests","Tìm một chỗ vi phạm SOLID trong code của mình và sửa","Vẽ sơ đồ phụ thuộc giữa các project"]], out:"Solution theo Clean Architecture, giải thích được từng tầng."}
+ ]},
+ {id:"p9", n:"Web API và bảo mật", w:"Tuần 12–14", sec:"Section 25–30 (Angular → React)", why:"Phần quan trọng nhất cho vị trí bạn nhắm. Khoá dùng Angular làm client, ở đây thay bằng React để bạn có hệ thống full-stack bằng chính thế mạnh của mình.", mods:[
+  {id:"w1", t:"Web API, Swagger/OpenAPI, versioning", sec:["26","27"], br:"Đây là những API bạn vẫn gọi từ React. Giờ bạn quyết định contract, status code và tài liệu.", learn:["REST: resource, verb, status code, idempotent","ActionResult<T>, CreatedAtAction","OpenAPI: Microsoft.AspNetCore.OpenApi, Swagger UI hoặc Scalar","API versioning","Lọc, phân trang, sắp xếp qua query"], ex:[
+    ["Cities Manager Web API của khoá: CRUD với EF Core","Thêm tài liệu OpenAPI và xem trên Swagger UI","Thêm v1 và v2 cho một endpoint"]], out:"API có tài liệu, đúng chuẩn REST."},
+  {id:"w2", t:"CORS và client React", sec:["28"], br:"Phần bạn mạnh nhất. Học thêm phía server: vì sao browser chặn, preflight là gì, và sinh client có kiểu từ OpenAPI.", learn:["Same-origin policy, CORS policy, preflight OPTIONS","AddCors, UseCors, WithOrigins","Sinh client TypeScript từ OpenAPI (orval, NSwag)","React Query gọi API .NET"], ex:[
+    ["Tạo app React bằng Vite gọi Cities API","Cố ý tắt CORS, đọc lỗi trong DevTools, rồi bật đúng origin","Sinh hook React Query từ file OpenAPI"]], out:"Hệ thống React + .NET chạy end-to-end."},
+  {id:"w3", t:"Identity, JWT và phân quyền", sec:["25","29"], br:"Trước đây bạn lưu token ở FE và gắn header. Giờ bạn là bên phát token, kiểm tra chữ ký và quyết định ai được làm gì.", learn:["ASP.NET Core Identity: user, role, hash mật khẩu","Authentication và Authorization; 401 và 403","Phát JWT, validate issuer, audience, lifetime","Refresh token","Role-based và policy-based authorization","XSS, CSRF, SQL injection, HTTPS"], ex:[
+    ["Register và login trả JWT cho Cities API","Thêm refresh token lưu DB và xoay vòng khi dùng","Chỉ role Admin được xoá; viết test cho cả 401 và 403","React: lưu token, interceptor tự refresh"]], out:"API có xác thực đầy đủ, giải thích được luồng JWT."},
+  {id:"w4", t:"Minimal API", sec:["30"], br:"≈ Express hoặc Fastify thuần: ít nghi lễ, nhanh. Phỏng vấn hay hỏi khi nào chọn Minimal API, khi nào chọn controller.", learn:["MapGet, MapPost, MapGroup","TypedResults, endpoint filter","Validation và DI trong Minimal API","So sánh với controller"], ex:[
+    ["Viết lại Cities API bằng Minimal API trong một project mới","Thêm endpoint filter để validate","Viết một đoạn ngắn so sánh hai cách"]], out:"Nắm được cả hai kiểu API."}
+ ]},
+ {id:"p10", n:"Sẵn sàng đi làm", w:"Tuần 15–16", sec:"Section 32 (Practical test) + phần ngoài khoá", why:"Khoá dừng ở code. Nhà tuyển dụng muốn thấy app chạy thật, có CI và có người đã từng bảo vệ code của mình.", mods:[
+  {id:"j1", t:"Dự án chính: Stock Trading", sec:["Bonus"], br:"Dự án portfolio của khoá: tìm cổ phiếu, giá trực tiếp, đặt lệnh mua bán, lịch sử lệnh, đăng nhập. Bạn làm thêm frontend React để nổi bật.", learn:["Ghép tất cả: Clean Architecture, EF Core, Identity, Serilog, test","Giá trực tiếp qua WebSocket của Finnhub hoặc SignalR","README tốt: ảnh chụp, sơ đồ kiến trúc, cách chạy"], ex:[
+    ["Hoàn thành tính năng: tìm kiếm, mua bán, lịch sử lệnh, đăng nhập","Đạt ít nhất 20 unit test và 3 integration test","Viết README có sơ đồ kiến trúc và ảnh chụp"]], out:"Repo GitHub công khai, sạch, có test."},
+  {id:"j2", t:"Docker, CI/CD và deploy", sec:["Ngoài khoá"], br:"Bạn có thể đã deploy FE lên Vercel. Backend cần thêm DB, biến môi trường và một image chạy được.", learn:["Dockerfile multi-stage cho .NET","docker compose: API + SQL Server","GitHub Actions: build và test mỗi PR","Deploy lên Azure App Service, Render hoặc Railway"], ex:[
+    ["Viết Dockerfile và docker-compose.yml chạy được bằng một lệnh","GitHub Actions chạy dotnet test cho mỗi PR","Deploy và gắn link demo vào README"]], out:"Link demo chạy thật trong CV."},
+  {id:"j3", t:"Practical test và phỏng vấn", sec:["32"], br:"Giống vòng take-home cho FE, nhưng người chấm nhìn cấu trúc, test và xử lý lỗi nhiều hơn giao diện.", learn:["Làm bài practical test của khoá trong giới hạn 3 giờ","Luyện 16 câu phỏng vấn ở trang Sẵn sàng đi làm","Phỏng vấn thử với Mentor AI 3 lần","CV 1 trang: nhấn mạnh full-stack React + .NET"], ex:[
+    ["Làm practical test có bấm giờ 3 tiếng","3 buổi phỏng vấn thử với Mentor AI, mỗi buổi đạt trung bình từ 7/10","Gửi CV tới ít nhất 10 vị trí .NET junior"]], out:"Bắt đầu ứng tuyển."}
+ ]}
+];
+const MODS = PHASES.flatMap(p => p.mods.map(m => ({...m, ph:p.id})));
+const EX = MODS.flatMap(m => m.ex[0].map((t,i) => ({id:m.id+"."+i, m:m.id, t})));
+
+const QUIZ = [
+ ["c1","Khi bật nullable reference types, `string? name` nghĩa là gì?",["name có thể null, compiler cảnh báo nếu dùng mà chưa kiểm tra","name là Optional<string> giống TS","name không bao giờ null","Lỗi cú pháp"],"Gần giống `string | null` trong TS, nhưng chỉ là cảnh báo lúc compile; runtime vẫn có thể null."],
+ ["c1","Hai record có cùng giá trị thuộc tính, `a == b` cho kết quả gì?",["true, vì record so sánh theo giá trị","false, vì so sánh theo tham chiếu","Lỗi compile","Tuỳ runtime"],"record có value equality. class thường so sánh tham chiếu, giống object trong JS."],
+ ["c1","`var b = a; b.X = 5;` với `a` là struct. Giá trị `a.X` thế nào?",["Không đổi","Bằng 5","Lỗi","null"],"struct là value type: phép gán sao chép toàn bộ."],
+ ["c2","Khác biệt lớn nhất giữa interface TS và interface C#?",["C# là nominal: class phải khai báo `: IShape` mới được coi là IShape","Interface C# không có method","C# không có interface","Giống hệt nhau"],"TS chỉ cần đúng hình dạng; C# cần khai báo rõ."],
+ ["c2","`public string Name { get; init; }` cho phép gì?",["Gán khi khởi tạo object, sau đó chỉ đọc","Gán bất cứ lúc nào","Chỉ gán trong constructor","Không bao giờ gán được"],"init cho phép object initializer `new P { Name = \"An\" }` rồi khoá lại."],
+ ["c2","Điều kiện để viết extension method?",["Method static trong static class, tham số đầu có `this`","Kế thừa class gốc","Dùng partial class","Gắn attribute [Extension]"],"Ví dụ: `public static string ToSlug(this string s)`."],
+ ["c3","`.filter(x => x > 2).map(x => x * 2)` viết bằng LINQ là?",["Where(x => x > 2).Select(x => x * 2)","Filter().Map()","Select().Where()","Find().Map()"],"filter ↔ Where, map ↔ Select."],
+ ["c3","`FirstOrDefault()` trên danh sách object rỗng trả về gì?",["null","Ném exception","undefined","Một object rỗng"],"First() mới ném InvalidOperationException khi rỗng."],
+ ["c4","Tương đương `Promise.all` trong C#?",["Task.WhenAll","Task.WaitAll","Parallel.ForEach","await foreach"],"WhenAll là bất đồng bộ; WaitAll chặn thread."],
+ ["c4","Vì sao không nên gọi `.Result` trên Task trong ASP.NET Core?",["Chặn thread của thread pool, có thể gây cạn thread hoặc deadlock","Vì chậm gấp đôi","Vì Task không có Result","Vì luôn trả null"],"Hãy async từ đầu đến cuối: controller async, service async, EF async."],
+ ["c4","CancellationToken giống thứ gì ở frontend?",["AbortController.signal","useMemo","Promise.race","setTimeout"],"Cả hai đều là tín hiệu huỷ được truyền xuống các lời gọi bất đồng bộ."],
+ ["a1","Status code đúng khi client gửi thiếu tham số bắt buộc?",["400 Bad Request","404 Not Found","500 Internal Server Error","200 kèm thông báo lỗi"],"4xx là lỗi phía client; 400 cho dữ liệu đầu vào sai."],
+ ["a1","Kestrel là gì?",["Web server đa nền tảng có sẵn của ASP.NET Core","Một ORM","Thư viện log","Một IDE"],"Ở production thường có reverse proxy như Nginx hoặc Azure đứng trước."],
+ ["a2","Middleware gọi `await next(context)` thì điều gì xảy ra?",["Chuyển cho middleware sau; code sau next chạy khi response quay về","Kết thúc pipeline","Chạy song song","Khởi động lại request"],"Pipeline là chuỗi lồng nhau, giống củ hành."],
+ ["a2","`app.Run(...)` khác `app.Use(...)` ở đâu?",["Run là middleware cuối, không gọi next","Run để chạy app","Không khác","Run chỉ dành cho GET"],"Mọi middleware đăng ký sau Run sẽ không bao giờ chạy."],
+ ["a2","UseAuthentication đặt thế nào so với UseAuthorization?",["Đặt trước","Đặt sau","Không quan trọng","Không cần cả hai"],"Phải biết bạn là ai trước khi xét bạn được làm gì."],
+ ["a3","Route `/products/{id:int}` nhận URL `/products/abc` thì sao?",["Không khớp route, trả 404","id = 0","Ném exception","id = \"abc\""],"Constraint chặn ngay ở bước routing."],
+ ["a4","Trong controller có [ApiController], trả 404 thế nào?",["return NotFound();","throw new 404","Gán Response.StatusCode rồi return null","return View(404)"],"Các helper Ok, NotFound, BadRequest… có sẵn trong ControllerBase."],
+ ["a4","`ActionResult<T>` có lợi gì so với `IActionResult`?",["Vừa trả T trực tiếp vừa trả NotFound(); OpenAPI biết kiểu trả về","Nhanh hơn","Bắt buộc với MVC","Tự cache"],"Kiểu rõ ràng giúp sinh tài liệu và client TypeScript."],
+ ["a5","Với [ApiController], khi model không hợp lệ thì?",["Tự trả 400 ValidationProblemDetails","Vẫn vào action","Trả 500","Trả 200"],"Không cần tự kiểm tra ModelState.IsValid trong từng action."],
+ ["a5","Body JSON được bind bằng attribute nào?",["[FromBody]","[FromQuery]","[FromRoute]","[FromHeader]"],"Với [ApiController], kiểu phức tạp mặc định lấy từ body."],
+ ["a5","Luật kiểm tra nhiều thuộc tính cùng lúc nên dùng?",["IValidatableObject hoặc FluentValidation","[Required]","[Range]","[MaxLength]"],"Ví dụ: ngày kết thúc phải sau ngày bắt đầu."],
+ ["v1","Partial view tương đương gì trong React?",["Component thuần chỉ nhận props","Custom hook","Context","Redux store"],"Nó chỉ render phần giao diện từ model được truyền vào."],
+ ["v1","View component khác partial view thế nào?",["Có class riêng để xử lý logic và lấy dữ liệu","Không khác","Chỉ dùng cho layout","Chạy ở client"],"Gần với component tự fetch dữ liệu của nó."],
+ ["d1","Service đăng ký Scoped sống bao lâu trong web app?",["Một HTTP request","Toàn bộ app","Mỗi lần inject","Một phiên đăng nhập"],"Mọi chỗ trong cùng request nhận cùng một instance."],
+ ["d1","Inject service Scoped vào Singleton gây ra vấn đề gì?",["Captive dependency: service scoped bị giữ sống mãi","Không vấn đề gì","Chỉ chậm hơn","Tự chuyển thành scoped"],"Ví dụ nguy hiểm: một DbContext dùng chung cho mọi request."],
+ ["d1","DbContext mặc định được đăng ký với lifetime nào?",["Scoped","Singleton","Transient","Không đăng ký"],"AddDbContext mặc định là Scoped."],
+ ["d2","Cách đúng để giữ API key khi chạy local?",["dotnet user-secrets hoặc biến môi trường","Ghi trong appsettings.json và commit","Hard-code trong code","Lưu trong cookie"],"Production thì dùng biến môi trường hoặc Key Vault."],
+ ["d2","Vì sao dùng IHttpClientFactory thay vì `new HttpClient()` mỗi request?",["Tránh cạn socket, cập nhật DNS và quản lý handler","HttpClient đã bị bỏ","Compile nhanh hơn","Bắt buộc từ .NET 10"],"Typed client còn giúp gom cấu hình một chỗ."],
+ ["d2","Biến môi trường và appsettings.json trùng khoá thì sao?",["Biến môi trường ghi đè appsettings","appsettings ghi đè biến môi trường","Lấy ngẫu nhiên","Báo lỗi"],"Nguồn đăng ký sau ghi đè nguồn trước."],
+ ["e1","Vì sao không trả entity EF thẳng ra API?",["Lộ trường nội bộ, dễ vòng tham chiếu, gắn chặt schema DB với contract API","Vì chậm","Vì không serialize được","Không có lý do"],"DTO giúp đổi DB mà không làm vỡ client."],
+ ["e2","N+1 query xảy ra khi nào?",["Lấy danh sách rồi truy cập navigation property của từng phần tử","Khi dùng Include","Khi dùng AsNoTracking","Khi chạy migration"],"Sửa bằng Include hoặc projection với Select."],
+ ["e2","AsNoTracking() dùng khi nào?",["Truy vấn chỉ đọc, không cần cập nhật","Khi cập nhật","Khi xoá","Khi chạy migration"],"Bỏ theo dõi thay đổi nên nhanh và nhẹ hơn."],
+ ["e2","IQueryable khác IEnumerable trong EF Core thế nào?",["IQueryable dịch thành SQL chạy ở DB; IEnumerable lọc trong bộ nhớ","Không khác","IEnumerable luôn nhanh hơn","IQueryable chỉ dùng cho mảng"],"Gọi ToList() quá sớm sẽ kéo cả bảng về bộ nhớ."],
+ ["e2","Lệnh tạo migration mới?",["dotnet ef migrations add Init","dotnet migrate","npm run migrate","dotnet ef create"],"Sau đó chạy dotnet ef database update."],
+ ["t1","[Theory] kết hợp [InlineData] dùng để làm gì?",["Chạy một test với nhiều bộ dữ liệu","Bỏ qua test","Test hàm async","Tạo mock"],"Giống test.each của Jest."],
+ ["t1","Muốn unit test service mà không chạm DB thì làm gì?",["Mock interface repository bằng Moq","Dùng DB thật","Không test","Dùng static class"],"Lý do chính để có repository pattern và DI."],
+ ["g1","Dòng log nào đúng kiểu structured logging?",["logger.LogInformation(\"Order {OrderId} created\", id)","logger.LogInformation($\"Order {id} created\")","Console.WriteLine(id)","Debug.Print(id)"],"Template giữ OrderId thành trường truy vấn được; chuỗi nội suy làm mất cấu trúc."],
+ ["g2","Bắt exception toàn cục và trả ProblemDetails trong .NET 8+ nên dùng gì?",["IExceptionHandler và UseExceptionHandler","try/catch trong mọi action","Filter cho từng action","Global.asax"],"Một chỗ duy nhất, nhất quán cho cả app."],
+ ["g2","Action filter chạy ở thời điểm nào?",["Trước và sau action, sau model binding","Trước routing","Trong Kestrel","Ở client"],"Thứ tự: Authorization → Resource → Action → Exception → Result."],
+ ["s1","Trong Clean Architecture, tầng Core phụ thuộc vào gì?",["Không phụ thuộc Infrastructure hay UI; chỉ định nghĩa interface","EF Core","Project Web","Tất cả các tầng"],"Infrastructure implement interface của Core."],
+ ["s1","Chữ D trong SOLID là gì?",["Dependency Inversion: phụ thuộc vào abstraction","Dependency Injection container","Don't repeat yourself","Data layer"],"DI container là công cụ để thực hiện nguyên tắc này."],
+ ["w1","POST tạo resource thành công nên trả gì?",["201 Created kèm header Location","200 rỗng","204 No Content","302 Found"],"Dùng CreatedAtAction(nameof(GetById), new { id }, dto)."],
+ ["w1","PUT và PATCH khác nhau thế nào?",["PUT thay toàn bộ, PATCH sửa một phần","Ngược lại","Giống nhau","PATCH dùng để xoá"],"PUT là idempotent."],
+ ["w2","Preflight request là gì?",["Request OPTIONS trình duyệt gửi trước một request cross-origin không đơn giản","Request đầu tiên của app","Health check","Request của Swagger"],"Server phải trả đúng header Access-Control-Allow-*."],
+ ["w2","CORS bảo vệ ai?",["Người dùng trình duyệt; không chặn Postman hay curl","Server khỏi mọi client","Database","Không bảo vệ ai"],"CORS không thay được xác thực."],
+ ["w3","JWT gồm những phần nào?",["Header.Payload.Signature mã hoá base64url","Chỉ payload đã mã hoá","Một session id","Một cookie"],"Payload chỉ được encode, ai cũng đọc được; đừng nhét bí mật."],
+ ["w3","401 và 403 khác nhau thế nào?",["401 chưa xác thực; 403 đã xác thực nhưng không có quyền","Ngược lại","Giống nhau","403 là lỗi server"],"Thiếu hoặc sai token là 401; sai role là 403."],
+ ["w3","Mật khẩu nên được lưu trong DB thế nào?",["Hash có salt (Identity dùng PBKDF2)","Mã hoá AES","Văn bản thường","Base64"],"Hash một chiều, không giải ngược được."],
+ ["w4","Gom các endpoint chung tiền tố trong Minimal API bằng gì?",["app.MapGroup(\"/api/cities\")","app.UseGroup","[Route] trên lambda","app.Prefix"],"Có thể gắn filter, authorization cho cả nhóm."],
+ ["j2","Multi-stage Dockerfile cho .NET dùng để làm gì?",["Build bằng image SDK, chạy bằng image aspnet runtime nhỏ hơn","Chạy nhiều app","Debug","Tự scale"],"Image cuối nhỏ hơn và không chứa công cụ build."]
+].map((r,i) => ({id:"q"+i, m:r[0], q:r[1], a:r[2], x:r[3]}));
+
+const OUT = [
+ ["var list = new List<int> { 1, 2, 3 };\nvar q = list.Where(x => x > 1);\nlist.Add(4);\nConsole.WriteLine(q.Count());",["3","2","4","Lỗi"],"Deferred execution: query chỉ chạy khi Count() được gọi, lúc đó list đã có 2, 3, 4."],
+ ["string? s = null;\nConsole.WriteLine(s?.Length ?? -1);",["-1","0","NullReferenceException","null"],"?. trả null, ?? thay bằng -1. Giống optional chaining và nullish coalescing của JS."],
+ ["record P(string Name);\nvar a = new P(\"An\");\nvar b = new P(\"An\");\nConsole.WriteLine(a == b);",["True","False","Lỗi compile","An"],"record so sánh theo giá trị."],
+ ["class C { public int X; }\nvar a = new C { X = 1 };\nvar b = a;\nb.X = 2;\nConsole.WriteLine(a.X);",["2","1","0","Lỗi"],"class là reference type: a và b trỏ cùng một object."],
+ ["struct S { public int X; }\nvar a = new S { X = 1 };\nvar b = a;\nb.X = 2;\nConsole.WriteLine(a.X);",["1","2","0","Lỗi"],"struct là value type: b là bản sao."],
+ ["int x = 5;\nvar r = x switch { < 0 => \"âm\", 0 => \"không\", _ => \"dương\" };\nConsole.WriteLine(r);",["dương","âm","không","Lỗi"],"Relational pattern trong switch expression, _ là trường hợp còn lại."],
+ ["var d = new Dictionary<string, int>();\nd[\"a\"] = 1;\nd[\"a\"] = 2;\nConsole.WriteLine(d.Count + d[\"a\"]);",["3","2","Lỗi trùng key","4"],"Gán bằng indexer thì ghi đè: Count = 1, giá trị = 2. Còn d.Add(\"a\", 2) mới ném lỗi trùng key."],
+ ["var nums = new[] { 3, 1, 2 };\nvar s = nums.OrderBy(n => n).Select(n => n * 10);\nConsole.WriteLine(string.Join(\",\", s));",["10,20,30","30,10,20","3,1,2","60"],"OrderBy không đổi mảng gốc, trả một chuỗi mới đã sắp xếp."],
+ ["Console.WriteLine(7 / 2);\nConsole.WriteLine(7 / 2.0);",["3 rồi 3.5","3.5 rồi 3.5","3 rồi 3","Lỗi"],"int chia int là phép chia nguyên, khác JS. Lưu ý: với culture vi-VN, số thập phân in ra là 3,5."]
+].map((r,i) => ({id:"o"+i, m:"out", code:r[0], q:"Đoạn code này in ra gì?", a:r[1], x:r[2]}));
+
+const CARDS = [
+ ["Program.cs làm gì?","Tạo builder, đăng ký service qua builder.Services, gọi Build(), rồi cấu hình middleware và endpoint trên app, cuối cùng app.Run()."],
+ ["builder.Services và app khác nhau thế nào?","builder.Services: đăng ký DI, trước Build(). app: cấu hình pipeline middleware, sau Build()."],
+ ["Transient, Scoped, Singleton","Mỗi lần resolve một instance mới; một instance mỗi request; một instance cho cả app."],
+ ["Captive dependency","Service sống lâu (singleton) giữ một service sống ngắn hơn (scoped), khiến nó sống quá vòng đời dự kiến."],
+ ["[ApiController] bật những gì?","Tự trả 400 khi model sai, bind body mặc định cho kiểu phức tạp, bắt buộc attribute routing, lỗi dạng ProblemDetails."],
+ ["Thứ tự middleware chuẩn","ExceptionHandler → HSTS/HTTPS → StaticFiles → Routing → CORS → Authentication → Authorization → Endpoints."],
+ ["Options pattern","services.Configure<StripeOptions>(config.GetSection(\"Stripe\")); inject IOptions<StripeOptions>."],
+ ["IOptions, IOptionsSnapshot, IOptionsMonitor","Đọc một lần; đọc lại mỗi request (scoped); singleton có báo khi thay đổi."],
+ ["DbContext","Cổng vào DB và unit of work; DbSet<T> ứng với bảng; đăng ký Scoped."],
+ ["Migration","dotnet ef migrations add Ten; dotnet ef database update; dotnet ef migrations remove."],
+ ["Include()","Eager load navigation property để tránh N+1 query."],
+ ["AsNoTracking()","Truy vấn chỉ đọc, không theo dõi thay đổi, nhẹ hơn."],
+ ["IQueryable và IEnumerable","IQueryable: biểu thức dịch sang SQL chạy ở DB. IEnumerable: duyệt và lọc trong bộ nhớ."],
+ ["async void","Chỉ dùng cho event handler; exception không bắt được. Mặc định dùng async Task."],
+ ["record","Kiểu có value equality, with-expression, khai báo ngắn gọn; hợp cho DTO."],
+ ["Nullable reference types","<Nullable>enable</Nullable>; string? cho phép null; dấu ! là null-forgiving."],
+ ["LINQ ↔ JS array","map=Select, filter=Where, reduce=Aggregate, find=FirstOrDefault, some=Any, every=All, flatMap=SelectMany, sort=OrderBy."],
+ ["Thứ tự filter","Authorization → Resource → Action → Exception → Result."],
+ ["ProblemDetails","Chuẩn JSON cho lỗi HTTP (RFC 9457): type, title, status, detail, instance."],
+ ["JWT claims thường gặp","sub, exp, iat, iss, aud và claim riêng như role. Ký bằng HMAC hoặc RSA."],
+ ["Refresh token","Token dài hạn lưu ở DB, đổi lấy access token mới; xoay vòng và thu hồi được."],
+ ["Policy-based authorization","AddAuthorization(o => o.AddPolicy(\"Admin\", p => p.RequireRole(\"Admin\"))); [Authorize(Policy = \"Admin\")]."],
+ ["Cấu hình CORS cho Vite","AddCors với WithOrigins(\"http://localhost:5173\").AllowAnyHeader().AllowAnyMethod(); app.UseCors()."],
+ ["SOLID","Single responsibility, Open/closed, Liskov substitution, Interface segregation, Dependency inversion."],
+ ["Repository pattern","Interface truy cập dữ liệu nằm ở Core, implement bằng EF ở Infrastructure; dễ mock khi test."],
+ ["Các tầng Clean Architecture","Core (entity, DTO, service, interface) ← Infrastructure (EF, repository); UI (controller) → Core."],
+ ["WebApplicationFactory","Chạy app trong bộ nhớ cho integration test, cho HttpClient gọi endpoint thật."],
+ ["Phương thức HTTP idempotent","GET, PUT, DELETE, HEAD là idempotent; POST thì không."],
+ ["Minimal API hay controller?","Minimal: service nhỏ, ít nghi lễ, hiệu năng tốt. Controller: app lớn, nhiều quy ước, filter, team quen MVC."],
+ ["Value type và reference type","Value (int, struct) lưu giá trị, gán là sao chép. Reference (class, string) lưu tham chiếu. Boxing: value bị bọc thành object."]
+].map((r,i) => ({id:"f"+i, f:r[0], b:r[1]}));
+
+const TRANS = [
+ {t:"filter, map, reduce", js:"const total = orders\n  .filter(o => o.status === 'paid')\n  .map(o => o.amount)\n  .reduce((s, x) => s + x, 0);", cs:"var total = orders\n    .Where(o => o.Status == \"paid\")\n    .Sum(o => o.Amount);", h:"reduce cộng dồn có sẵn dạng Sum()."},
+ {t:"Gom nhóm", js:"const byCat = Object.groupBy(products, p => p.category);\nconst counts = Object.entries(byCat)\n  .map(([cat, items]) => ({ cat, n: items.length }));", cs:"var counts = products\n    .GroupBy(p => p.Category)\n    .Select(g => new { Cat = g.Key, N = g.Count() })\n    .ToList();", h:"GroupBy trả IGrouping có Key."},
+ {t:"Interface và spread", js:"interface User { id: number; name: string; email?: string }\nconst u: User = { id: 1, name: 'An' };\nconst u2 = { ...u, name: 'Bình' };", cs:"public record User(int Id, string Name, string? Email = null);\n\nvar u = new User(1, \"An\");\nvar u2 = u with { Name = \"Bình\" };", h:"record và with-expression."},
+ {t:"Promise.all", js:"const [user, orders] = await Promise.all([\n  fetch(`/api/users/${id}`).then(r => r.json()),\n  fetch(`/api/orders?userId=${id}`).then(r => r.json()),\n]);", cs:"var userTask = http.GetFromJsonAsync<User>($\"/api/users/{id}\");\nvar ordersTask = http.GetFromJsonAsync<List<Order>>($\"/api/orders?userId={id}\");\nawait Task.WhenAll(userTask, ordersTask);\n\nvar user = await userTask;\nvar orders = await ordersTask;", h:"Khởi động cả hai Task trước, rồi Task.WhenAll."},
+ {t:"Route Express sang Minimal API", js:"app.get('/api/todos/:id', async (req, res) => {\n  const todo = await db.todo.findUnique({ where: { id: +req.params.id } });\n  if (!todo) return res.status(404).end();\n  res.json(todo);\n});", cs:"app.MapGet(\"/api/todos/{id:int}\", async (int id, AppDbContext db) =>\n    await db.Todos.FindAsync(id) is Todo todo\n        ? Results.Ok(todo)\n        : Results.NotFound());", h:"Tham số route và DbContext đều được inject vào lambda."},
+ {t:"Middleware đo thời gian", js:"app.use((req, res, next) => {\n  const start = Date.now();\n  res.on('finish', () =>\n    console.log(req.method, req.url, Date.now() - start));\n  next();\n});", cs:"app.Use(async (context, next) =>\n{\n    var sw = Stopwatch.StartNew();\n    await next(context);\n    app.Logger.LogInformation(\"{Method} {Path} {Elapsed}ms\",\n        context.Request.Method, context.Request.Path, sw.ElapsedMilliseconds);\n});", h:"Code sau await next() chạy khi response quay về."},
+ {t:"Schema zod sang DataAnnotations", js:"const CreateOrder = z.object({\n  customerName: z.string().min(2).max(50),\n  quantity: z.number().int().min(1).max(100),\n  email: z.string().email(),\n});", cs:"public class CreateOrderRequest\n{\n    [Required, StringLength(50, MinimumLength = 2)]\n    public string CustomerName { get; set; } = \"\";\n\n    [Range(1, 100)]\n    public int Quantity { get; set; }\n\n    [Required, EmailAddress]\n    public string Email { get; set; } = \"\";\n}", h:"[ApiController] tự trả 400 khi vi phạm."},
+ {t:"Context sang Dependency Injection", js:"const ApiContext = createContext<OrderApi>(null!);\n\n<ApiContext.Provider value={new OrderApi()}>…</ApiContext.Provider>\n\nfunction Orders() {\n  const api = useContext(ApiContext);\n  // api.getAll()\n}", cs:"builder.Services.AddScoped<IOrderService, OrderService>();\n\n[ApiController, Route(\"api/orders\")]\npublic class OrdersController(IOrderService orders) : ControllerBase\n{\n    [HttpGet]\n    public async Task<IActionResult> Get() => Ok(await orders.GetAllAsync());\n}", h:"Đăng ký ở Program.cs, nhận qua constructor."},
+ {t:"AbortController và timeout", js:"const ctrl = new AbortController();\nsetTimeout(() => ctrl.abort(), 3000);\ntry {\n  const r = await fetch(url, { signal: ctrl.signal });\n} catch (e) {\n  console.error('timeout', e);\n}", cs:"using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));\ntry\n{\n    var r = await http.GetAsync(url, cts.Token);\n}\ncatch (OperationCanceledException ex)\n{\n    logger.LogWarning(ex, \"Timeout\");\n}", h:"CancellationTokenSource nhận thời gian huỷ ngay khi tạo."}
+].map((r,i) => ({...r, id:"t"+i}));
+
+const CHECKS = ["Viết C# và LINQ không cần tra cú pháp cơ bản","Giải thích được request pipeline và middleware","Giải thích 3 DI lifetime kèm ví dụ dùng sai","Xây REST API đúng status code, có OpenAPI","Dùng EF Core: migration, quan hệ, Include, tránh N+1","Viết SQL: JOIN, GROUP BY, index, transaction","Viết unit test với xUnit + Moq và một integration test","Cài JWT authentication và phân quyền theo role","Xử lý lỗi toàn cục bằng ProblemDetails, log bằng Serilog","Chạy app + DB bằng docker compose","Có CI chạy test trên GitHub Actions","Có ít nhất 2 repo công khai, README tốt, link demo","Git: branch, rebase, pull request, giải quyết conflict","CV 1 trang (tiếng Anh) nhấn mạnh full-stack React + .NET","Làm xong practical test 3 giờ","Phỏng vấn thử 3 lần với điểm trung bình từ 7/10"].map((t,i)=>({id:"k"+i,t}));
+
+const PROJECTS = [
+ {t:"Contacts Manager", s:"Theo khoá: section 16–24", d:"Ứng dụng quản lý người và quốc gia, đi từ CRUD in-memory tới EF Core, test, Serilog và Clean Architecture.", f:["CRUD, tìm kiếm, sắp xếp, xuất CSV/Excel","4 project: Core, Infrastructure, UI, Tests","Unit test với Moq, integration test","Xử lý lỗi toàn cục, log có cấu trúc"]},
+ {t:"Stock Trading", s:"Dự án chính của khoá", d:"Tìm cổ phiếu, giá trực tiếp, đặt lệnh mua bán, lịch sử lệnh, đăng nhập. Bạn thêm frontend React thay cho phần view.", f:["Gọi API Finnhub qua IHttpClientFactory","Identity + JWT, phân quyền","Giá trực tiếp qua WebSocket hoặc SignalR","Docker, CI, link demo"]},
+ {t:"Cities API + React", s:"Section 26–30, thay Angular bằng React", d:"Web API có versioning và OpenAPI, client React sinh hook có kiểu từ OpenAPI. Đây là điểm khác biệt của bạn so với ứng viên chỉ biết backend.", f:["Controller và Minimal API cho cùng một nghiệp vụ","Refresh token, xoay vòng","React Query + client sinh từ OpenAPI","So sánh hiệu năng, viết trong README"]}
+];
+
+const IQS = [
+ ["Request pipeline và middleware trong ASP.NET Core hoạt động thế nào?","Request đi qua chuỗi middleware theo thứ tự đăng ký. Mỗi middleware có thể xử lý rồi gọi next để chuyển tiếp, hoặc dừng sớm. Khi response quay về, nó đi ngược lại qua các đoạn code sau next. Thứ tự quan trọng: exception handler đứng đầu, authentication trước authorization, endpoint ở cuối."],
+ ["Ba lifetime của DI là gì? Cho ví dụ dùng sai.","Transient: mới mỗi lần resolve, hợp với service nhẹ không trạng thái. Scoped: một instance mỗi request, ví dụ DbContext. Singleton: một instance cho cả app, ví dụ cache, cấu hình. Dùng sai: inject DbContext (scoped) vào singleton khiến nó bị dùng chung giữa các request và không thread-safe."],
+ ["IQueryable khác IEnumerable thế nào?","IQueryable giữ cây biểu thức, provider như EF dịch thành SQL và chạy ở DB. IEnumerable duyệt trong bộ nhớ. Gọi ToList() hoặc AsEnumerable() trước Where sẽ kéo toàn bộ dữ liệu về rồi mới lọc."],
+ ["async/await hoạt động thế nào? Vì sao không dùng .Result?","await trả thread về thread pool trong lúc chờ I/O, rồi tiếp tục khi Task xong, nên server phục vụ được nhiều request hơn. .Result và .Wait() chặn thread đang chờ, có thể gây cạn thread pool hoặc deadlock. Nên async từ controller tới tầng dữ liệu."],
+ ["class, struct và record khác nhau thế nào?","class: reference type, so sánh theo tham chiếu. struct: value type, sao chép khi gán, hợp với dữ liệu nhỏ, bất biến. record: mặc định là reference type có value equality, with-expression, hợp với DTO; record struct là bản value type."],
+ ["Abstract class và interface: khi nào dùng cái nào?","Interface định nghĩa hợp đồng, một class implement được nhiều interface, dùng cho DI và mock. Abstract class chia sẻ code và trạng thái chung cho các lớp con có quan hệ là-một, chỉ kế thừa được một. Mặc định chọn interface cho service."],
+ ["EF Core: change tracking, N+1 và migration là gì?","DbContext theo dõi entity đã tải để SaveChanges sinh UPDATE. AsNoTracking bỏ việc đó cho truy vấn chỉ đọc. N+1: tải danh sách rồi truy cập navigation của từng phần tử, sinh N query thêm; sửa bằng Include hoặc Select projection. Migration là các bước thay đổi schema có version, tạo bằng dotnet ef migrations add."],
+ ["Thiết kế REST API: status code và idempotency?","200 OK, 201 Created kèm Location, 204 No Content, 400 dữ liệu sai, 401 chưa xác thực, 403 không có quyền, 404 không có, 409 xung đột, 500 lỗi server. GET, PUT, DELETE là idempotent; POST thì không. Danh từ số nhiều cho resource, động từ là HTTP method."],
+ ["Luồng xác thực bằng JWT diễn ra thế nào?","Client gửi thông tin đăng nhập, server kiểm tra rồi ký JWT chứa claim, có hạn ngắn. Client gửi token trong header Authorization: Bearer. Middleware JwtBearer kiểm tra chữ ký, issuer, audience, hạn, rồi tạo ClaimsPrincipal. Refresh token dài hạn lưu ở DB để lấy access token mới và có thể thu hồi."],
+ ["Cho ví dụ về SOLID trong code bạn viết.","Ví dụ Single responsibility: tách PersonsService khỏi việc xuất CSV. Dependency inversion: service phụ thuộc IPersonsRepository chứ không phụ thuộc EF, nên test được bằng mock. Open/closed: thêm phương thức thanh toán mới bằng class mới implement IPaymentMethod, không sửa code cũ."],
+ ["Clean Architecture là gì và vì sao dùng?","Tách Core (nghiệp vụ, interface), Infrastructure (DB, dịch vụ ngoài) và UI (API). Phụ thuộc chỉ hướng vào Core. Lợi ích: nghiệp vụ không phụ thuộc framework, dễ test, dễ thay DB. Đổi lại: nhiều project và nhiều lớp mapping hơn, không đáng với app rất nhỏ."],
+ ["Unit test và integration test khác nhau thế nào?","Unit test kiểm tra một đơn vị cô lập, phụ thuộc được mock, chạy rất nhanh. Integration test chạy nhiều thành phần cùng nhau, ví dụ WebApplicationFactory gọi endpoint thật với DB test. Cần cả hai: nhiều unit test, ít integration test cho luồng quan trọng."],
+ ["Bạn xử lý lỗi toàn cục trong API thế nào?","Dùng UseExceptionHandler với IExceptionHandler, map exception nghiệp vụ sang status code phù hợp, trả ProblemDetails, log lỗi kèm trace id, ẩn stack trace ở Production. Lỗi validation để [ApiController] trả 400 tự động."],
+ ["INNER JOIN và LEFT JOIN khác nhau? Index giúp gì?","INNER JOIN chỉ lấy dòng khớp ở cả hai bảng; LEFT JOIN giữ mọi dòng bảng trái, cột bảng phải là NULL nếu không khớp. Index giúp tìm nhanh theo cột trong WHERE, JOIN, ORDER BY, đổi lại tốn chỗ và làm ghi chậm hơn."],
+ ["Value type, reference type và boxing?","Value type lưu trực tiếp giá trị, gán là sao chép. Reference type lưu tham chiếu tới object trên heap. Boxing là bọc value type thành object, tốn cấp phát; generics giúp tránh boxing."],
+ ["Vì sao bạn chuyển từ frontend React sang backend .NET?","Gợi ý trả lời: nói về điều bạn đã thấy khi làm FE (muốn hiểu và kiểm soát dữ liệu, hiệu năng, bảo mật phía server), chỉ ra lợi thế (hiểu nhu cầu của client, thiết kế API dễ dùng, giao tiếp tốt với team FE), và chứng minh bằng dự án Cities API + React đã làm. Tránh nói vì chán FE."]
+].map((r,i)=>({id:"i"+i, q:r[0], a:r[1]}));
+
+const LEVELS = ["Người mới C#","Đã chạy Hello World","Hiểu middleware","Bạn của DI","Thợ EF Core","Viết test có tâm","Kiến trúc sư tập sự","Thợ API","Junior sẵn sàng","Junior vững","Gần lên mid"];
+const BORED = [
+ ["Làm 5 thẻ nhớ","cards"],["Đoán output 3 đoạn code","quiz-out"],["Dịch một đoạn React sang C#","trans"],
+ ["Hỏi mentor giải thích một khái niệm bằng ví dụ React","mentor"],["Chạy phiên 15 phút với một bài tập nhỏ nhất","short"],
+ ["Xem lại bạn đã đi được bao xa trong lộ trình","roadmap"],["Trả lời thành tiếng 1 câu phỏng vấn","career"],["Làm 5 câu quiz của module hiện tại","quiz"]
+];
+const CHEERS = {
+ 0:["Chưa cần hứng thú. Chỉ cần bấm bắt đầu, phần còn lại tự đến.","Mục tiêu phiên này rất nhỏ: một bài tập, một khái niệm.","Bạn đã biết React. Phần khó nhất của lập trình bạn đã qua rồi."],
+ 1:["Đang vào nhịp. Giữ nguyên, đừng mở tab mới.","Khó chịu một chút là dấu hiệu não đang học."],
+ 2:["Đã qua một nửa. Phần còn lại thường trôi nhanh hơn.","Nếu bí, ghi câu hỏi lại để hỏi mentor sau phiên."],
+ 3:["Gần xong. Chốt lại điều vừa học bằng một dòng code.","Vài phút nữa thôi. Kết thúc gọn sẽ giúp phiên sau dễ bắt đầu."],
+ b:["Đứng dậy, uống nước, nhìn xa 20 giây.","Đi vài bước. Đừng mở mạng xã hội, nó sẽ kéo dài giờ nghỉ.","Duỗi vai và cổ. Mắt rời màn hình."]
+};
+const PRESETS = [{id:"25",f:25,b:5,l:"25 / 5"},{id:"50",f:50,b:10,l:"50 / 10"},{id:"15",f:15,b:3,l:"15 / 3"}];
+
+/* ========================= STATE ========================= */
+const LS = "dnp-v1";
+const today = (d = new Date()) => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const blankP = () => ({v:1, xp:0, ex:{}, quiz:{}, cards:{}, trans:{}, daily:{}, check:{}, iq:{}, goal:60, interviews:0});
+let P = blankP(), SESS = [], drafts = {};
+/* store: nơi lưu ngoài trình duyệt. Trên claude.ai là db của Claude; trên GitHub Pages là Firebase.
+   {label, getP() -> object | null (chắc chắn chưa có) | undefined (chưa rõ), setP(obj), listS() -> [], setS(session)} */
+let store = null, ready = false, saving = false, dirty = false, saveT = 0;
+const clone = o => JSON.parse(JSON.stringify(o));
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const cached = lsGet(LS);
+if (cached?.P) { P = {...blankP(), ...cached.P}; SESS = cached.S || []; }
+drafts = lsGet(LS+"-drafts") || {};
+
+function persist() {
+  lsSet(LS, {P, S:SESS.slice(0,500)});
+  if (!store || !ready) return;
+  clearTimeout(saveT); saveT = setTimeout(flush, 700);
+}
+async function flush() {
+  if (saving) { dirty = true; return; }
+  saving = true; dirty = false;
+  const st = store;
+  try { await st.setP(clone(P)); setSync(st.label); }
+  catch (e) { setSync("Chưa lưu được lên " + st.name + ", vẫn giữ trên trình duyệt này"); }
+  saving = false;
+  if (dirty) flush();
+}
+async function saveSession(s) {
+  SESS.unshift(s); persist();
+  if (store && ready) { try { await store.setS(s); } catch {} }
+}
+const setSync = t => { $("syncLbl").textContent = t; };
+
+/* ========================= HELPERS ========================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const shuffle = a => { const b = a.slice(); for (let i = b.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [b[i],b[j]] = [b[j],b[i]]; } return b; };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const hashN = s => { let h = 0; for (const c of s) h = (h*31 + c.charCodeAt(0)) >>> 0; return h; };
+const fmt = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
+let toastT = 0;
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), 3200); }
+function addXp(n, why) { P.xp = Math.max(0, P.xp + n); persist(); renderHeader(); if (n > 0 && why) toast(`+${n} XP · ${why}`); }
+const levelOf = xp => Math.floor(Math.sqrt(xp/60)) + 1;
+const xpFor = l => 60*(l-1)**2;
+const modDone = m => m.ex[0].every((_,i) => P.ex[m.id+"."+i]);
+const exDone = () => EX.filter(e => P.ex[e.id]).length;
+const curMod = () => MODS.find(m => !modDone(m)) || MODS[MODS.length-1];
+function minutesOn(d) { return SESS.filter(s => s.day === d).reduce((a,s) => a + s.min, 0); }
+function streak() {
+  const days = new Set(SESS.filter(s => s.min >= 5).map(s => s.day));
+  Object.keys(P.daily).forEach(d => days.add(d));
+  let n = 0; const d = new Date();
+  if (!days.has(today(d))) d.setDate(d.getDate()-1);
+  while (days.has(today(d))) { n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+
+/* ========================= HEADER / ROUTING ========================= */
+const VIEWS = ["today","roadmap","practice","mentor","career"];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "today";
+  VIEWS.forEach(x => $("v-"+x).classList.toggle("on", x === v));
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
+  if (v === "roadmap") renderRoadmap();
+  if (v === "practice") renderPractice();
+  if (v === "career") renderCareer();
+  if (v === "today") renderToday();
+}
+function go(v) { if (location.hash !== "#"+v) location.hash = v; else route(); scrollTo(0,0); }
+function renderHeader() {
+  const l = levelOf(P.xp);
+  $("hdrLevel").textContent = "Cấp " + l;
+  $("hdrXp").textContent = P.xp + " XP";
+  $("hdrStreak").textContent = "Chuỗi " + streak() + " ngày";
+}
+
+/* ========================= TIMER ========================= */
+const TS = LS+"-timer";
+let T = {preset:"25", mode:"focus", total:1500, left:1500, endAt:0, running:false, startAt:0, leaves:0, dist:[], just5:false};
+let stars = 4, cheerIdx = -1;
+function loadTimer(saved) {
+  const s = saved || lsGet(TS);
+  if (s && typeof s.total === "number") T = {...T, ...s};
+  if (T.running) { T.left = Math.max(0, (T.endAt - Date.now())/1000); }
+}
+const saveTimer = () => lsSet(TS, T);
+function setPreset(id, mode = "focus") {
+  const p = PRESETS.find(x => x.id === id) || PRESETS[0];
+  T.preset = p.id; T.mode = mode; T.just5 = false;
+  T.total = T.left = (mode === "focus" ? p.f : p.b) * 60;
+  T.running = false; T.endAt = 0;
+  if (mode === "focus") { T.startAt = 0; T.leaves = 0; T.dist = []; }
+  saveTimer(); drawTimer(true);
+}
+function startTimer() {
+  if (T.running) { T.left = Math.max(0,(T.endAt-Date.now())/1000); T.running = false; saveTimer(); drawTimer(); ambient(false); return; }
+  if (T.left <= 0) T.left = T.total;
+  T.endAt = Date.now() + T.left*1000; T.running = true;
+  if (T.mode === "focus" && !T.startAt) { T.startAt = Date.now(); T.task = $("task").value.trim(); }
+  saveTimer(); drawTimer(true); ambient(true);
+}
+function just5() {
+  T.mode = "focus"; T.just5 = true; T.total = T.left = 300; T.startAt = 0; T.leaves = 0; T.dist = []; T.running = false;
+  startTimer();
+  $("cheer").textContent = "Chỉ 5 phút. Hết 5 phút bạn được quyền dừng, không ai trách.";
+}
+function stopEarly() {
+  if (T.mode !== "focus" || !T.startAt) { setPreset(T.preset, "focus"); return; }
+  const el = T.total - (T.running ? (T.endAt-Date.now())/1000 : T.left);
+  if (el < 120) { toast("Chưa tới 2 phút nên không lưu. Thử lại nhé."); setPreset(T.preset); ambient(false); return; }
+  T.running = false; T.left = 0; T.elapsed = el; saveTimer(); ambient(false); openEnd(true);
+}
+function combo() {
+  const d = today(); const list = SESS.filter(s => s.day === d && s.mode === "focus").sort((a,b) => b.end - a.end);
+  let n = 0, prevStart = Date.now();
+  for (const s of list) { if (prevStart - s.end < 30*60000) { n++; prevStart = s.start; } else break; }
+  return n;
+}
+const mult = () => Math.min(2, 1 + 0.25*combo());
+function finish() {
+  T.running = false; T.left = 0; saveTimer(); chime();
+  if (T.mode === "focus") { T.elapsed = T.total; ambient(false); openEnd(false); }
+  else { toast("Hết giờ nghỉ. Vào phiên tiếp nào."); setPreset(T.preset, "focus"); document.title = "Lộ trình .NET backend"; }
+}
+function drawTimer(force) {
+  if (T.running) { T.left = Math.max(0,(T.endAt-Date.now())/1000); if (T.left <= 0) return finish(); }
+  const p = 1 - T.left/T.total;
+  $("digits").textContent = fmt(T.left);
+  $("prog").style.strokeDashoffset = (276.46*(1-p)).toFixed(2);
+  $("phaseLbl").textContent = T.mode === "focus" ? (T.just5 ? "Chỉ 5 phút" : "Tập trung") : "Nghỉ";
+  $("btnStart").textContent = T.running ? "Tạm dừng" : (T.left < T.total && T.left > 0 ? "Tiếp tục" : "Bắt đầu");
+  $("comboLbl").textContent = `Chuỗi phiên x${mult().toFixed(2).replace(/\.?0+$/,"")} XP` + (T.leaves ? ` · rời tab ${T.leaves} lần` : "");
+  document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.p === T.preset && !T.just5));
+  if (T.running) document.title = fmt(T.left) + (T.mode === "focus" ? " · tập trung" : " · nghỉ");
+  const stage = T.mode === "break" ? "b" : (p < .02 ? 0 : p < .5 ? 1 : p < .8 ? 2 : 3);
+  if (force || stage !== cheerIdx) { if (!(T.just5 && stage === 0)) $("cheer").textContent = pick(CHEERS[stage]); cheerIdx = stage; }
+  $("distList").innerHTML = T.dist.map(d => `<li>${esc(d)}</li>`).join("");
+}
+function openEnd(early) {
+  const min = Math.max(1, Math.round(T.elapsed/60));
+  const score = Math.max(0, 100 - T.leaves*10 - T.dist.length*5);
+  $("endSum").textContent = `${min} phút${T.task ? " cho “"+T.task+"”" : ""}. Rời tab ${T.leaves} lần, ${T.dist.length} ý nghĩ chen ngang. Điểm tập trung ${score}/100. Nhận ${Math.round(min*mult())} XP.`;
+  $("endT").textContent = early ? "Dừng sớm vẫn tốt hơn không học" : (T.just5 ? "Bạn đã giữ lời. 5 phút xong." : "Xong một phiên");
+  $("endMore").hidden = !T.just5;
+  $("endNote").value = "";
+  stars = 4; drawStars();
+  $("ovEnd").classList.add("on"); $("endNote").focus();
+}
+function drawStars() { $("endStars").innerHTML = [1,2,3,4,5].map(n => `<button data-s="${n}" class="${n<=stars?"on":""}" aria-label="${n} trên 5">${n}</button>`).join(""); }
+async function saveEnd(more) {
+  const min = Math.max(1, Math.round(T.elapsed/60));
+  const gain = Math.round(min*mult());
+  const s = {id:"s"+Date.now().toString(36), day:today(new Date(T.startAt||Date.now())), start:T.startAt||Date.now()-min*60000, end:Date.now(), min, mode:"focus", task:T.task||$("task").value.trim(), note:$("endNote").value.trim().slice(0,400), leaves:T.leaves, dist:T.dist.slice(0,20), stars, score:Math.max(0,100-T.leaves*10-T.dist.length*5), from5:!!T.from5};
+  $("ovEnd").classList.remove("on");
+  await saveSession(s);
+  addXp(gain, `${min} phút tập trung`);
+  if (minutesOn(today()) >= P.goal && minutesOn(today()) - min < P.goal) setTimeout(() => toast("Đạt mục tiêu hôm nay. Mọi thứ thêm từ giờ là thưởng."), 3400);
+  if (more) { T.mode = "focus"; T.just5 = false; T.from5 = true; T.total = T.left = 1200; T.startAt = 0; T.leaves = 0; T.dist = []; T.running = false; startTimer(); }
+  else { T.from5 = false; setPreset(T.preset, "break"); if ($("autoBreak").checked) startTimer(); }
+  renderToday();
+}
+
+/* ambient + chime (Web Audio, chỉ bật sau khi bấm) */
+let actx = null, ambNode = null, ambGain = null;
+function ctx() { if (!actx) { try { actx = new (window.AudioContext||window.webkitAudioContext)(); } catch { actx = null; } } if (actx?.state === "suspended") actx.resume().catch(()=>{}); return actx; }
+function ambient(on) {
+  const type = $("amb").value;
+  if (ambNode) { try { ambNode.stop(); } catch {} ambNode = null; }
+  if (!on || !type || T.mode !== "focus") return;
+  const c = ctx(); if (!c) return;
+  const len = c.sampleRate*3, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) { const w = Math.random()*2-1; if (type === "brown" || type === "fan") { last = (last + .02*w)/1.02; d[i] = last*3.5; } else d[i] = w*.5; }
+  const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+  const f = c.createBiquadFilter();
+  f.type = type === "rain" ? "bandpass" : "lowpass"; f.frequency.value = type === "rain" ? 1400 : type === "fan" ? 420 : 900; f.Q.value = type === "rain" ? .4 : .7;
+  ambGain = c.createGain(); ambGain.gain.value = $("vol").value/100*.6;
+  src.connect(f).connect(ambGain).connect(c.destination); src.start(); ambNode = src;
+}
+function chime() {
+  const c = ctx(); if (!c) return;
+  [660, 880, 1320].forEach((hz, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = hz; o.type = "sine"; const t = c.currentTime + i*.18; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25, t+.02); g.gain.exponentialRampToValueAtTime(.001, t+.9); o.connect(g).connect(c.destination); o.start(t); o.stop(t+1); });
+}
+
+/* ========================= TODAY ========================= */
+function renderToday() {
+  renderHeader();
+  const m = minutesOn(today());
+  $("stMin").textContent = m; $("stMinLbl").textContent = `/ ${P.goal} phút hôm nay`;
+  $("stMinBar").style.width = Math.min(100, m/P.goal*100) + "%";
+  $("stStreak").textContent = streak();
+  const l = levelOf(P.xp);
+  $("stLvl").textContent = l; $("stLvlLbl").textContent = LEVELS[Math.min(l-1, LEVELS.length-1)];
+  $("stXpBar").style.width = ((P.xp - xpFor(l))/(xpFor(l+1)-xpFor(l))*100) + "%";
+  const cm = curMod(), nx = EX.filter(e => !P.ex[e.id]).slice(0,3);
+  $("nextList").innerHTML = nx.length ? nx.map(e => { const mm = MODS.find(x => x.id === e.m); return `<li><input type="checkbox" data-ex="${e.id}" id="n-${e.id}" aria-label="Đánh dấu xong"><span><label for="n-${e.id}">${esc(e.t)}</label><br><span class="small mute">${esc(mm.t)}</span></span><button data-focus="${esc(e.t)}">Bấm giờ</button></li>`; }).join("") : "<li>Bạn đã làm xong mọi bài tập. Giờ là lúc ứng tuyển.</li>";
+  $("taskList").innerHTML = EX.filter(e => !P.ex[e.id]).slice(0,12).map(e => `<option value="${esc(e.t)}">`).join("");
+  renderDaily();
+  const days = [...Array(7)].map((_,i) => { const d = new Date(); d.setDate(d.getDate()-6+i); return d; });
+  const mins = days.map(d => minutesOn(today(d))), mx = Math.max(P.goal, ...mins);
+  const wd = ["CN","T2","T3","T4","T5","T6","T7"];
+  $("week").innerHTML = days.map((d,i) => `<div class="${i===6?"t":""}"><span>${mins[i]||""}</span><i style="height:${mins[i]/mx*85}%"></i><span>${wd[d.getDay()]}</span></div>`).join("");
+  const recent = SESS.slice(0,4);
+  $("logList").innerHTML = recent.length ? recent.map(s => `<li><b>${s.min} phút</b> · ${esc(s.task || "Không ghi việc")}${s.note ? `<br><span class="mute">“${esc(s.note)}”</span>` : ""}</li>`).join("") : `<li class="mute">Chưa có phiên nào. Phiên đầu tiên chỉ cần 5 phút.</li>`;
+  renderBadges();
+}
+function renderDaily() {
+  const d = today(), done = P.daily[d];
+  const pool = QUIZ.concat(OUT);
+  const q = pool[hashN(d) % pool.length];
+  if (done) { $("daily").innerHTML = `<p><b>Xong thử thách hôm nay.</b> Quay lại ngày mai để giữ chuỗi.</p>`; return; }
+  const order = shuffle(q.a.map((_,i) => i));
+  $("daily").innerHTML = `<p style="font-weight:700">${md(q.q)}</p>${q.code ? `<pre>${esc(q.code)}</pre>` : ""}<div class="ans">${order.map(i => `<button data-dq="${i}">${md(q.a[i])}</button>`).join("")}</div><div id="dailyX"></div>`;
+  $("daily").querySelectorAll("[data-dq]").forEach(b => b.onclick = () => {
+    const ok = b.dataset.dq === "0";
+    $("daily").querySelectorAll("[data-dq]").forEach(x => { x.disabled = true; if (x.dataset.dq === "0") x.classList.add("ok"); });
+    if (!ok) b.classList.add("no");
+    $("dailyX").innerHTML = `<div class="expl">${ok ? "<b>Đúng.</b> " : "<b>Chưa đúng.</b> "}${md(q.x)}</div>`;
+    P.daily[d] = ok ? 2 : 1; addXp(ok ? 30 : 10, "thử thách hôm nay");
+    setTimeout(renderToday, 2600);
+  });
+}
+const BADGES = [
+ ["Phiên đầu tiên", () => SESS.length >= 1],["10 phiên", () => SESS.length >= 10],["50 phiên", () => SESS.length >= 50],
+ ["Chuỗi 3 ngày", () => streak() >= 3],["Chuỗi 7 ngày", () => streak() >= 7],["Chuỗi 30 ngày", () => streak() >= 30],
+ ["10 giờ tập trung", () => SESS.reduce((a,s)=>a+s.min,0) >= 600],["50 giờ tập trung", () => SESS.reduce((a,s)=>a+s.min,0) >= 3000],
+ ["Nói được C#", () => PHASES[0].mods.every(modDone)],["Hiểu pipeline", () => PHASES[1].mods.every(modDone)],
+ ["Chủ nhân dữ liệu", () => PHASES[4].mods.every(modDone)],["Thợ API", () => PHASES[8].mods.every(modDone)],
+ ["50 câu đúng", () => Object.values(P.quiz).filter(x => x.ok).length >= 50],["Phiên 5 phút thành 25", () => SESS.some(s => s.from5)],
+ ["Sẵn sàng ứng tuyển", () => readiness() >= 80]
+];
+function renderBadges() {
+  $("badges").innerHTML = BADGES.map(([t,f]) => { let on = false; try { on = f(); } catch {} return `<span class="badge ${on?"":"off"}">${esc(t)}</span>`; }).join("");
+}
+
+/* ========================= ROADMAP ========================= */
+function renderRoadmap() {
+  const n = exDone();
+  $("rmPct").textContent = Math.round(n/EX.length*100) + "%";
+  $("rmCount").textContent = `${n}/${EX.length}`;
+  const cm = curMod();
+  $("steps").innerHTML = PHASES.map(p => { const ex = EX.filter(e => p.mods.some(m => m.id === e.m)); const d = ex.filter(e => P.ex[e.id]).length; return `<a href="#roadmap" data-jump="${p.id}" title="${esc(p.n)}"><i><b style="width:${d/ex.length*100}%"></b></i>${esc(p.w.replace("Tuần ","T"))}</a>`; }).join("");
+  $("phases").innerHTML = PHASES.map(p => {
+    const ex = EX.filter(e => p.mods.some(m => m.id === e.m)); const d = ex.filter(e => P.ex[e.id]).length;
+    return `<div class="phaseblk" id="ph-${p.id}"><div class="ph"><h2 style="font-size:clamp(24px,3vw,34px)">${esc(p.n)}</h2><span class="chip">${esc(p.w)} · ${d}/${ex.length}</span></div>
+    <p class="small mute">Khoá học: ${esc(p.sec)}</p><p class="why">${esc(p.why)}</p>
+    ${p.mods.map(m => modHtml(m, m.id === cm.id)).join("")}</div>`;
+  }).join("");
+}
+function modHtml(m, open) {
+  const done = modDone(m), d = m.ex[0].filter((_,i) => P.ex[m.id+"."+i]).length;
+  return `<details class="mod" ${open ? "open" : ""} id="mod-${m.id}"><summary><h3>${esc(m.t)}</h3>${m.skim ? `<span class="chip skim">Lướt nhanh</span>` : ""}<span class="chip">Section ${esc(m.sec.join(", "))}</span><span class="done-mark">${done ? "Xong" : d+"/"+m.ex[0].length}</span></summary>
+  <div class="modbody"><div>
+    <div class="bridge"><b>Cầu nối từ React</b>${esc(m.br)}</div>
+    <div class="lbl">Cần nắm</div><ul>${m.learn.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+  </div><div>
+    <div class="lbl">Bài tập</div>
+    <ul class="ex">${m.ex[0].map((t,i) => { const id = m.id+"."+i; return `<li class="${P.ex[id]?"ck":""}"><input type="checkbox" id="x-${id}" data-ex="${id}" ${P.ex[id]?"checked":""}><span><label for="x-${id}">${esc(t)}</label></span></li>`; }).join("")}</ul>
+    <p><b>Đầu ra:</b> ${esc(m.out)}</p>
+    <div class="row" style="margin-top:10px">
+      ${QUIZ.some(q => q.m === m.id) ? `<button data-quizm="${m.id}">Quiz module này</button>` : ""}
+      <button data-focus="${esc(m.t)}">Bấm giờ học</button>
+      <button data-ask="${m.id}">Hỏi mentor</button>
+    </div>
+  </div></div></details>`;
+}
+function toggleEx(id, on) {
+  const m = MODS.find(x => x.id === id.split(".")[0]);
+  const was = modDone(m);
+  if (on) P.ex[id] = Date.now(); else delete P.ex[id];
+  const now = modDone(m);
+  addXp((on ? 20 : -20) + (now && !was ? 50 : !now && was ? -50 : 0), on ? (now && !was ? `xong module “${m.t}”` : "bài tập") : "");
+  if (now && !was) setTimeout(() => toast(`Hoàn thành module: ${m.t}. Module tiếp theo đang chờ.`), 3300);
+}
+
+/* ========================= PRACTICE ========================= */
+let ptab = "quiz", qz = {pool:[], i:0, ok:0, n:0, filter:"cur"}, fz = {due:[], i:0, flip:false}, tz = 0;
+function renderPractice() {
+  document.querySelectorAll("#ptabs button").forEach(b => b.classList.toggle("on", b.dataset.p === ptab));
+  ["quiz","cards","trans"].forEach(x => $("p-"+x).hidden = x !== ptab);
+  if (ptab === "quiz") { if (!qz.pool.length) buildQuiz(); drawQuiz(); }
+  if (ptab === "cards") { buildCards(); drawCard(); }
+  if (ptab === "trans") drawTrans();
+}
+function quizOptions() {
+  const mods = MODS.filter(m => QUIZ.some(q => q.m === m.id));
+  $("qFilter").innerHTML = `<option value="cur">Module hiện tại và đã học</option><option value="all">Tất cả câu hỏi</option><option value="out">Đoán output code C#</option><option value="wrong">Những câu từng làm sai</option>` + mods.map(m => `<option value="${m.id}">${esc(m.t)}</option>`).join("");
+  $("qFilter").value = qz.filter;
+}
+function buildQuiz() {
+  const f = qz.filter; let pool;
+  if (f === "all") pool = QUIZ.concat(OUT);
+  else if (f === "out") pool = OUT;
+  else if (f === "wrong") pool = QUIZ.concat(OUT).filter(q => P.quiz[q.id] && P.quiz[q.id].bad);
+  else if (f === "cur") { const idx = MODS.indexOf(curMod()); const ids = MODS.slice(0, idx+1).map(m => m.id); pool = QUIZ.filter(q => ids.includes(q.m)).concat(idx < 4 ? OUT : []); }
+  else pool = QUIZ.filter(q => q.m === f);
+  qz.pool = shuffle(pool).slice(0, 10); qz.i = 0; qz.ok = 0; qz.n = 0;
+}
+function drawQuiz() {
+  $("qScore").textContent = `${qz.ok}/${qz.n} đúng`;
+  const c = $("qCard");
+  if (!qz.pool.length) { c.innerHTML = `<p>Chưa có câu nào trong mục này${qz.filter === "wrong" ? ". Bạn chưa làm sai câu nào." : "."}</p>`; return; }
+  if (qz.i >= qz.pool.length) {
+    c.innerHTML = `<div class="q">Xong lượt: ${qz.ok}/${qz.n} câu đúng.</div><p>${qz.ok === qz.n ? "Không sai câu nào. Thử chủ đề khó hơn." : "Những câu sai đã được lưu vào mục “Những câu từng làm sai”."}</p><div class="row" style="margin-top:12px"><button class="pri" id="qAgain">Lượt mới</button></div>`;
+    $("qAgain").onclick = () => { buildQuiz(); drawQuiz(); }; return;
+  }
+  const q = qz.pool[qz.i], order = shuffle(q.a.map((_,i) => i));
+  c.innerHTML = `<p class="small mute">Câu ${qz.i+1}/${qz.pool.length}</p><div class="q">${md(q.q)}</div>${q.code ? `<pre>${esc(q.code)}</pre>` : ""}<div class="ans">${order.map(i => `<button data-a="${i}">${md(q.a[i])}</button>`).join("")}</div><div id="qX"></div>`;
+  c.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+    const ok = b.dataset.a === "0"; qz.n++; if (ok) qz.ok++;
+    c.querySelectorAll("[data-a]").forEach(x => { x.disabled = true; if (x.dataset.a === "0") x.classList.add("ok"); });
+    if (!ok) b.classList.add("no");
+    const r = P.quiz[q.id] || {n:0}; const first = !r.ok;
+    r.n++; if (ok) { r.ok = 1; r.bad = 0; } else r.bad = 1; P.quiz[q.id] = r;
+    if (ok && first) addXp(5); else persist();
+    $("qScore").textContent = `${qz.ok}/${qz.n} đúng`;
+    $("qX").innerHTML = `<div class="expl">${ok ? "<b>Đúng.</b> " : "<b>Chưa đúng.</b> "}${md(q.x)}</div><div class="row" style="margin-top:12px"><button class="pri" id="qNext">Câu tiếp</button></div>`;
+    $("qNext").onclick = () => { qz.i++; drawQuiz(); }; $("qNext").focus();
+  });
+}
+const BOXDAYS = [0,1,3,7,14,30];
+function buildCards() {
+  const t = today();
+  fz.due = shuffle(CARDS.filter(c => { const s = P.cards[c.id]; return !s || s.due <= t; })); fz.i = 0; fz.flip = false;
+}
+function drawCard() {
+  const c = $("fCard");
+  const counts = [1,2,3,4,5].map(b => CARDS.filter(x => (P.cards[x.id]?.box || 1) === b).length);
+  $("fBoxes").innerHTML = counts.map((n,i) => `<div><i><b style="height:${n/CARDS.length*100}%"></b></i>Hộp ${i+1}: ${n}</div>`).join("");
+  if (fz.i >= fz.due.length) { c.innerHTML = `<div class="f">Hết thẻ cần ôn hôm nay.</div><p>Thẻ sẽ quay lại đúng lúc bạn sắp quên. Mai mở lại nhé.</p><div class="row"><button id="fAll">Ôn thêm tất cả thẻ</button></div>`; $("fAll").onclick = () => { fz.due = shuffle(CARDS); fz.i = 0; drawCard(); }; return; }
+  const k = fz.due[fz.i];
+  c.innerHTML = `<p class="small mute">Thẻ ${fz.i+1}/${fz.due.length}</p><div class="f">${esc(k.f)}</div>${fz.flip ? `<div class="b">${esc(k.b)}</div><div class="row"><button class="pri" id="fYes">Nhớ</button><button id="fNo">Quên</button></div>` : `<div class="row"><button class="pri" id="fFlip">Lật thẻ</button></div>`}`;
+  if (fz.flip) { $("fYes").onclick = () => grade(true); $("fNo").onclick = () => grade(false); $("fYes").focus(); }
+  else { $("fFlip").onclick = () => { fz.flip = true; drawCard(); }; }
+}
+function grade(ok) {
+  const k = fz.due[fz.i], s = P.cards[k.id] || {box:1};
+  s.box = ok ? Math.min(5, s.box+1) : 1;
+  const d = new Date(); d.setDate(d.getDate() + (ok ? BOXDAYS[s.box-1] || 1 : 0)); s.due = today(d);
+  P.cards[k.id] = s; addXp(2); fz.i++; fz.flip = false; drawCard();
+}
+function drawTrans() {
+  const t = TRANS[tz];
+  $("tPos").textContent = `${tz+1}/${TRANS.length}${P.trans[t.id] ? " · đã xong" : ""}`;
+  $("tBody").innerHTML = `<h3 style="margin-bottom:10px">${esc(t.t)}</h3><div class="tr">
+   <div><div class="lbl">JavaScript / TypeScript</div><pre>${esc(t.js)}</pre><p class="small mute">Gợi ý: ${esc(t.h)}</p></div>
+   <div><label class="lbl" for="tIn">C# của bạn</label><textarea id="tIn" spellcheck="false" style="min-height:180px">${esc(drafts[t.id] || "")}</textarea>
+   <div class="row" style="margin-top:8px"><button class="pri" id="tDone">${P.trans[t.id] ? "Đã xong" : "Mình làm xong"}</button><button id="tShow">Xem đáp án</button><button id="tAi" hidden>Nhờ AI chấm</button></div></div></div>
+   <div id="tSol"></div><div id="tAiOut"></div>`;
+  $("tIn").oninput = e => { drafts[t.id] = e.target.value; lsSet(LS+"-drafts", drafts); };
+  $("tShow").onclick = () => { $("tSol").innerHTML = `<div class="lbl">Một cách viết</div><button class="copy" id="tCopy">Sao chép</button><pre>${esc(t.cs)}</pre>`; $("tCopy").onclick = () => copy(t.cs); };
+  $("tDone").onclick = () => { if (!P.trans[t.id]) { P.trans[t.id] = Date.now(); addXp(15, "dịch code"); } drawTrans(); };
+  if (sampleFn) { $("tAi").hidden = false; $("tAi").onclick = () => aiGrade(t); }
+}
+async function aiGrade(t) {
+  const code = $("tIn").value.trim(); const out = $("tAiOut");
+  if (!code) { toast("Viết C# trước rồi mới chấm nhé."); return; }
+  out.innerHTML = `<div class="msg a">Đang chấm…</div>`;
+  try {
+    const r = await sampleFn(`Bạn là mentor .NET cho dev React đang học C#. Chấm bài dịch code dưới đây. Trả lời tiếng Việt, ngắn: (1) chạy đúng chưa, (2) chỗ chưa đúng phong cách C# hiện đại, (3) điểm /10. Không viết lại toàn bộ trừ khi sai nặng.\n\nĐề (JS):\n${t.js}\n\nĐáp án tham khảo:\n${t.cs}\n\nBài làm:\n${code}`, {modelTier:"default", onText:({text}) => { out.innerHTML = `<div class="msg a">${rich(text)}</div>`; }});
+    out.innerHTML = `<div class="msg a">${rich(r.text)}</div>`;
+  } catch (e) { out.innerHTML = `<div class="msg a">Không chấm được lúc này${e?.code === "rate_limited" ? " (đã chạm giới hạn, thử lại sau)" : ""}.</div>`; }
+}
+
+/* ========================= MENTOR ========================= */
+let sampleFn = null, mMode = "explain", chat = [], abort = null;
+const MMODES = [
+ {id:"explain", t:"Giải thích kiểu dev React", s:"So sánh với React/Node, ví dụ code, câu hỏi tự kiểm tra", ph:"Ví dụ: Scoped lifetime khác gì useMemo?", p:"Giải thích khái niệm tôi hỏi theo 3 phần có tiêu đề: (1) Tương đương bên React/TypeScript/Node, (2) Trong ASP.NET Core nó hoạt động thế nào, kèm ví dụ code C# ngắn, (3) Một câu hỏi để tôi tự kiểm tra (chưa đưa đáp án)."},
+ {id:"review", t:"Review code như senior", s:"Dán code C#, nhận góp ý theo mức độ", ph:"Dán controller, service hoặc test của bạn…", p:"Review đoạn code C# tôi gửi như senior review PR của junior: liệt kê vấn đề theo mức độ (lỗi, bảo mật, hiệu năng, phong cách), đưa code sửa cho phần quan trọng nhất, và nêu một điểm làm tốt."},
+ {id:"stuck", t:"Đang bí bài tập", s:"Gợi ý 3 mức, không lộ lời giải ngay", ph:"Mô tả bài, đoạn code và lỗi bạn gặp…", p:"Tôi đang bí. Đừng đưa lời giải ngay. Đưa 3 gợi ý tăng dần: Gợi ý 1 (hướng nghĩ), Gợi ý 2 (API hoặc khái niệm cần dùng), Gợi ý 3 (gần lời giải, có khung code). Nếu tôi gửi lỗi, giải thích lỗi đó trước."},
+ {id:"interview", t:"Phỏng vấn thử", s:"Hỏi từng câu, chấm điểm, đưa đáp án mẫu", ph:"Gõ “bắt đầu”, hoặc chủ đề: DI, EF Core, JWT…", p:"Đóng vai người phỏng vấn vị trí .NET Backend Junior ở Việt Nam. Hỏi từng câu một và chờ tôi trả lời. Sau mỗi câu trả lời: chấm điểm trên 10, chỉ ra thiếu gì, đưa câu trả lời mẫu ngắn, rồi hỏi câu tiếp theo. Trộn câu kỹ thuật theo các module tôi đã học, thỉnh thoảng có câu hành vi. Sau 6 câu thì tổng kết điểm trung bình và 3 việc cần ôn."},
+ {id:"plan", t:"Lên kế hoạch tuần", s:"Dựa trên tiến độ và thời gian học thật", ph:"Ví dụ: tuần này mình chỉ rảnh tối T3, T5 và cuối tuần", p:"Dựa vào tiến độ và số phút học 7 ngày qua bên dưới, lập kế hoạch 7 ngày tới, theo từng ngày, ghi rõ bài tập nào trong lộ trình và bao nhiêu phút. Thực tế, không quá tham. Nếu tôi học ít hơn mục tiêu, gợi ý cách bắt đầu dễ hơn thay vì trách."}
+];
+function ctxText() {
+  const cm = curMod(); const wk = [...Array(7)].map((_,i) => { const d = new Date(); d.setDate(d.getDate()-6+i); return today(d)+": "+minutesOn(today(d))+" phút"; }).join("; ");
+  return `Bối cảnh: tôi là lập trình viên ReactJS đang đi làm, tự học ASP.NET Core (.NET 10) theo khoá "ASP.NET Core True Ultimate Guide" để ứng tuyển Backend .NET Junior. Module hiện tại: "${cm.t}" (section ${cm.sec.join(", ")}). Đã xong ${exDone()}/${EX.length} bài tập. Bài tập còn lại của module: ${cm.ex[0].filter((_,i)=>!P.ex[cm.id+"."+i]).join("; ") || "không"}. Mục tiêu ${P.goal} phút/ngày. Thời gian học 7 ngày: ${wk}. Trả lời bằng tiếng Việt, ngắn gọn, dùng C# hiện đại (nullable bật, file-scoped namespace, primary constructor khi hợp), giữ thuật ngữ kỹ thuật bằng tiếng Anh.`;
+}
+function rich(s) {
+  return String(s).split("```").map((part, i) => i % 2 ? `<pre>${esc(part.replace(/^[a-z#]*\n/i, ""))}</pre>` : esc(part).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>")).join("");
+}
+function drawModes() {
+  $("mModes").innerHTML = MMODES.map(m => `<button data-mm="${m.id}" class="${m.id===mMode?"on":""}">${esc(m.t)}<small>${esc(m.s)}</small></button>`).join("");
+  const mm = MMODES.find(x => x.id === mMode); $("mIn").placeholder = mm.ph;
+}
+function drawChat() {
+  $("chat").innerHTML = chat.length ? chat.map((m,i) => `<div class="msg ${m.role === "user" ? "u" : "a"}">${m.role === "user" ? esc(i === 0 ? m.shown : m.content) : rich(m.content)}</div>`).join("") : `<p class="mute">Chọn một chế độ bên trái rồi gõ câu hỏi. Mentor đã biết bạn đang ở module “${esc(curMod().t)}”.</p>`;
+  $("chat").scrollTop = $("chat").scrollHeight;
+}
+async function send() {
+  const text = $("mIn").value.trim(); if (!text || !sampleFn || abort) return;
+  const mm = MMODES.find(x => x.id === mMode);
+  if (!chat.length) chat.push({role:"user", content:`${ctxText()}\n\nNhiệm vụ: ${mm.p}\n\nTin nhắn của tôi:\n${text}`, shown:text});
+  else chat.push({role:"user", content:text});
+  if (mMode === "interview" && chat.length === 1) { P.interviews = (P.interviews||0) + 1; persist(); }
+  $("mIn").value = ""; chat.push({role:"assistant", content:"Đang nghĩ…"}); drawChat();
+  abort = new AbortController(); $("mStop").disabled = false; $("mSend").disabled = true;
+  const msgs = chat.slice(0,-1).map(m => ({role:m.role, content:m.content}));
+  try {
+    const r = await sampleFn(msgs, {modelTier:"default", cache:false, signal:abort.signal, onText:({text}) => { chat[chat.length-1].content = text; drawChat(); }});
+    chat[chat.length-1].content = r.text || "(không có trả lời)";
+  } catch (e) {
+    const cur = chat[chat.length-1].content;
+    chat[chat.length-1].content = (e?.text || (cur !== "Đang nghĩ…" ? cur : "")) + (e?.name === "AbortError" || e?.code === "aborted" ? "\n\n(đã dừng)" : e?.code === "rate_limited" ? "\n\nĐã chạm giới hạn sử dụng, thử lại sau ít phút." : e?.code === "not_granted" ? "\n\nTrang chưa được phép hỏi Claude." : "\n\nKhông gửi được, thử lại.");
+  }
+  abort = null; $("mStop").disabled = true; $("mSend").disabled = false; drawChat();
+}
+
+/* ========================= CAREER ========================= */
+function readiness() {
+  const a = exDone()/EX.length, b = CHECKS.filter(c => P.check[c.id]).length/CHECKS.length, c = Object.keys(P.iq).length/IQS.length;
+  return Math.round((a*.6 + b*.25 + c*.15)*100);
+}
+function renderCareer() {
+  const r = readiness();
+  $("readyPct").textContent = r + "%";
+  $("readyMsg").textContent = r < 25 ? "Đang xây nền. Mỗi phiên nhỏ đều được tính." : r < 50 ? "Đã có nền. Tập trung vào EF Core và test, hai thứ nhà tuyển dụng hỏi nhiều." : r < 80 ? "Có thể bắt đầu gửi CV thử để quen vòng phỏng vấn." : "Bạn đã sẵn sàng. Gửi CV, mỗi buổi phỏng vấn là một buổi học.";
+  $("checks").innerHTML = CHECKS.map(c => `<li><input type="checkbox" id="c-${c.id}" data-ck="${c.id}" ${P.check[c.id]?"checked":""}><label for="c-${c.id}">${esc(c.t)}</label></li>`).join("");
+  $("projects").innerHTML = PROJECTS.map(p => `<div class="proj"><h3>${esc(p.t)}</h3><p class="small mute">${esc(p.s)}</p><p>${esc(p.d)}</p><ul>${p.f.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+  $("iqs").innerHTML = IQS.map(q => `<details class="iq"><summary>${esc(q.q)}</summary><div class="a">${esc(q.a)}</div><label class="row small" style="gap:8px"><input type="checkbox" data-iq="${q.id}" ${P.iq[q.id]?"checked":""}> Mình đã trả lời trôi chảy câu này</label></details>`).join("");
+}
+
+/* ========================= COPY / BACKUP ========================= */
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast("Đã sao chép"); } catch { toast("Trình duyệt không cho sao chép, hãy chọn và copy thủ công."); } }
+
+/* ========================= EVENTS ========================= */
+function bind() {
+  addEventListener("hashchange", route);
+  $("modes").innerHTML = PRESETS.map(p => `<button data-p="${p.id}">${p.l}</button>`).join("");
+  $("modes").onclick = e => { const b = e.target.closest("[data-p]"); if (!b) return; if (T.running && T.mode === "focus" && !confirmSwitch()) return; setPreset(b.dataset.p); ambient(false); };
+  $("btnStart").onclick = () => { ctx(); startTimer(); };
+  $("btnFive").onclick = () => { ctx(); just5(); };
+  $("btnStop").onclick = stopEarly;
+  $("btnReset").onclick = () => { setPreset(T.preset); ambient(false); document.title = "Lộ trình .NET backend"; };
+  const addDist = () => { const v = $("distIn").value.trim(); if (!v) return; T.dist.push(v.slice(0,120)); $("distIn").value = ""; saveTimer(); drawTimer(); toast("Đã cất ý nghĩ đó. Quay lại bài nhé."); };
+  $("distAdd").onclick = addDist; $("distIn").onkeydown = e => { if (e.key === "Enter") addDist(); };
+  $("amb").onchange = () => { ctx(); ambient(T.running); lsSet(LS+"-amb", {a:$("amb").value, v:$("vol").value, b:$("autoBreak").checked}); };
+  $("vol").oninput = () => { if (ambGain) ambGain.gain.value = $("vol").value/100*.6; lsSet(LS+"-amb", {a:$("amb").value, v:$("vol").value, b:$("autoBreak").checked}); };
+  $("autoBreak").onchange = $("amb").onchange;
+  $("endStars").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { stars = +b.dataset.s; drawStars(); } };
+  $("endSave").onclick = () => saveEnd(false);
+  $("endMore").onclick = () => { saveEnd(true); };
+  document.addEventListener("visibilitychange", () => {
+    if (!T.running || T.mode !== "focus") return;
+    if (document.hidden) { T.leaves++; saveTimer(); }
+    else toast(`Chào mừng quay lại. Còn ${fmt(T.left)}, tiếp nào.`);
+  });
+  document.addEventListener("change", e => {
+    const x = e.target;
+    if (x.dataset.ex) { toggleEx(x.dataset.ex, x.checked); if ($("v-roadmap").classList.contains("on")) renderRoadmap(); renderToday(); }
+    if (x.dataset.ck) { if (x.checked) P.check[x.dataset.ck] = 1; else delete P.check[x.dataset.ck]; addXp(x.checked ? 10 : -10, x.checked ? "kỹ năng đi làm" : ""); renderCareer(); }
+    if (x.dataset.iq) { if (x.checked) P.iq[x.dataset.iq] = 1; else delete P.iq[x.dataset.iq]; addXp(x.checked ? 10 : -10, x.checked ? "luyện phỏng vấn" : ""); renderCareer(); }
+  });
+  document.addEventListener("click", e => {
+    const f = e.target.closest("[data-focus]"); if (f) { $("task").value = f.dataset.focus; go("today"); setTimeout(() => $("btnStart").focus(), 50); return; }
+    const q = e.target.closest("[data-quizm]"); if (q) { ptab = "quiz"; qz.filter = q.dataset.quizm; quizOptions(); buildQuiz(); go("practice"); return; }
+    const a = e.target.closest("[data-ask]"); if (a) { const m = MODS.find(x => x.id === a.dataset.ask); mMode = "explain"; chat = []; drawModes(); drawChat(); $("mIn").value = `Tóm tắt module “${m.t}” cho mình: 5 ý quan trọng nhất và lỗi junior hay mắc.`; go("mentor"); return; }
+    const j = e.target.closest("[data-jump]"); if (j) { e.preventDefault(); $("ph-"+j.dataset.jump)?.scrollIntoView({behavior:"smooth"}); return; }
+    const mm = e.target.closest("[data-mm]"); if (mm) { mMode = mm.dataset.mm; chat = []; drawModes(); drawChat(); $("mIn").focus(); }
+  });
+  $("ptabs").onclick = e => { const b = e.target.closest("[data-p]"); if (b) { ptab = b.dataset.p; renderPractice(); } };
+  $("qFilter").onchange = () => { qz.filter = $("qFilter").value; buildQuiz(); drawQuiz(); };
+  $("tPrev").onclick = () => { tz = (tz - 1 + TRANS.length) % TRANS.length; drawTrans(); };
+  $("tNext").onclick = () => { tz = (tz + 1) % TRANS.length; drawTrans(); };
+  $("btnBored").onclick = () => {
+    const [t, act] = pick(BORED); $("boredOut").innerHTML = `${esc(t)}. <button class="ghost" id="boredGo">Làm luôn</button>`;
+    $("boredGo").onclick = () => {
+      if (act === "cards") { ptab = "cards"; go("practice"); }
+      else if (act === "quiz-out") { ptab = "quiz"; qz.filter = "out"; quizOptions(); buildQuiz(); go("practice"); }
+      else if (act === "quiz") { ptab = "quiz"; qz.filter = "cur"; quizOptions(); buildQuiz(); go("practice"); }
+      else if (act === "trans") { ptab = "trans"; go("practice"); }
+      else if (act === "short") { setPreset("15"); $("task").value = EX.find(x => !P.ex[x.id])?.t || ""; startTimer(); }
+      else go(act);
+    };
+  };
+  $("mSend").onclick = send;
+  $("mIn").onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send(); };
+  $("mStop").onclick = () => abort?.abort();
+  $("mNew").onclick = () => { chat = []; drawChat(); };
+  $("goal").value = P.goal;
+  $("goal").onchange = () => { const v = Math.max(10, Math.min(480, +$("goal").value || 60)); P.goal = v; $("goal").value = v; persist(); renderToday(); };
+  $("btnExport").onclick = () => copy(JSON.stringify({P, S:SESS}));
+  $("btnImport").onclick = () => { $("impIn").value = ""; $("ovImp").classList.add("on"); $("impIn").focus(); };
+  $("impNo").onclick = () => $("ovImp").classList.remove("on");
+  $("impOk").onclick = async () => {
+    try {
+      const d = JSON.parse($("impIn").value);
+      if (!d.P || typeof d.P.xp !== "number") throw 0;
+      P = {...blankP(), ...d.P}; const S = Array.isArray(d.S) ? d.S : [];
+      const have = new Set(SESS.map(s => s.id));
+      for (const s of S) if (s && s.id && !have.has(s.id)) { SESS.push(s); if (store && ready) { try { await store.setS(s); } catch {} } }
+      SESS.sort((a,b) => b.end - a.end);
+      persist(); $("ovImp").classList.remove("on"); toast("Đã khôi phục"); route();
+    } catch { toast("Đoạn dán không phải bản sao lưu hợp lệ."); }
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { $("ovImp").classList.remove("on"); } });
+}
+function confirmSwitch() { toast("Đang trong phiên. Bấm Tạm dừng hoặc Kết thúc sớm trước khi đổi."); return false; }
+
+/* ========================= BOOT ========================= */
+function start(hot) {
+  loadTimer(hot?.T);
+  if (hot?.ptab) ptab = hot.ptab;
+  const a = lsGet(LS+"-amb"); if (a) { $("amb").value = a.a || ""; $("vol").value = a.v ?? 40; $("autoBreak").checked = a.b !== false; }
+  bind(); quizOptions(); drawModes(); drawChat();
+  route(); drawTimer(true);
+  setInterval(() => { if (T.running) drawTimer(); }, 250);
+  window.claude?.hot?.snapshot?.(() => ({T, ptab}));
+  connect();
+}
+async function connect() {
+  if (window.claude?.use) return connectClaude();
+  $("mOff").hidden = false;
+  return connectFirebase();
+}
+/* Gắn một nơi lưu: đọc dữ liệu, gộp phiên học, đẩy những gì chỉ có trên trình duyệt lên. */
+async function attach(st) {
+  ready = false; store = st; setSync("Đang tải tiến độ từ " + st.name + "…");
+  const slow = setTimeout(() => setSync(st.name + " phản hồi chậm, đang dùng bản trên trình duyệt"), 10000);
+  try {
+    const [rp, rs] = await Promise.all([st.getP(), st.listS()]);
+    clearTimeout(slow);
+    if (store !== st) return;
+    if (rp) P = {...blankP(), ...clone(rp)};
+    const remote = (rs || []).map(clone), ids = new Set(remote.map(x => x.id));
+    const localOnly = SESS.filter(x => !ids.has(x.id));
+    SESS = remote.concat(localOnly).sort((x, y) => y.end - x.end);
+    ready = true;
+    if (rp === null && (P.xp > 0 || Object.keys(P.ex).length)) flush();
+    for (const x of localOnly) { try { await st.setS(x); } catch {} }
+    lsSet(LS, {P, S:SESS.slice(0,500)});
+    $("goal").value = P.goal;
+    setSync(st.label);
+    route();
+  } catch (e) { clearTimeout(slow); if (store === st) { store = null; setSync("Không đọc được " + st.name + ", tiến độ lưu trên trình duyệt này"); } }
+}
+async function connectClaude() {
+  claude.use("sample").then(s => { sampleFn = s; $("mOff").hidden = !!s; if ($("v-practice").classList.contains("on") && ptab === "trans") drawTrans(); }).catch(() => { $("mOff").hidden = false; });
+  setTimeout(() => { if (!sampleFn) $("mOff").hidden = false; }, 15000);
+  try {
+    const [d, u] = await Promise.all([claude.use("db"), claude.use("user")]);
+    const uid = d && u ? await u.id() : null;
+    if (!uid) { setSync("Tiến độ lưu trên trình duyệt này"); return; }
+    const pDoc = d.doc(`data/users/${uid}/progress`), sPath = `data/users/${uid}/lists/sessions`;
+    await attach({
+      name: "tài khoản Claude", label: "Tiến độ đồng bộ với tài khoản Claude của bạn, chỉ bạn xem được",
+      getP: async () => { const x = await pDoc.get(); return x.exists ? x.data() : (x.metadata?.fromCache ? undefined : null); },
+      setP: o => pDoc.set(o),
+      listS: async () => { const q = await d.collection(sPath).orderBy("end","desc").limit(500).get().catch(() => d.collection(sPath).get()); return (q.docs || []).map(x => x.data()); },
+      setS: x => d.doc(`${sPath}/${x.id}`).set(x)
+    });
+  } catch (e) { setSync("Tiến độ lưu trên trình duyệt này"); }
+}
+const loadScript = src => new Promise((ok, no) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+/* Firebase: chỉ dùng khi trang chạy ngoài claude.ai (GitHub Pages hoặc máy chủ local) và có firebase-config.js. */
+async function connectFirebase() {
+  try { await loadScript("firebase-config.js"); } catch {}
+  const cfg = window.FIREBASE_CONFIG;
+  if (!cfg || !cfg.apiKey || /^DAN_/.test(cfg.apiKey)) { setSync("Tiến độ lưu trên trình duyệt này (chưa cấu hình Firebase)"); return; }
+  if (location.protocol === "file:") { setSync("Mở trang qua http (GitHub Pages hoặc máy chủ local) để đồng bộ Firebase"); return; }
+  const B = "https://www.gstatic.com/firebasejs/10.12.2/";
+  try { for (const f of ["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"]) await loadScript(B + f); }
+  catch { setSync("Không tải được Firebase, tiến độ lưu trên trình duyệt này"); return; }
+  firebase.initializeApp(cfg);
+  const auth = firebase.auth(), fs = firebase.firestore();
+  $("btnLogin").hidden = false;
+  $("btnLogin").onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => toast("Không đăng nhập được: " + (e.code || "lỗi không rõ")));
+  $("btnLogout").onclick = () => auth.signOut();
+  auth.onAuthStateChanged(u => {
+    $("btnLogin").hidden = !!u; $("btnLogout").hidden = !u;
+    if (!u) { store = null; ready = false; setSync("Đăng nhập Google để đồng bộ tiến độ qua Firebase. Hiện đang lưu trên trình duyệt."); return; }
+    const ref = fs.collection("users").doc(u.uid), col = ref.collection("sessions");
+    attach({
+      name: "Firebase", label: "Đã đồng bộ với Firebase" + (u.email ? " · " + u.email : ""),
+      getP: async () => { const x = await ref.get(); return x.exists ? x.data() : null; },
+      setP: o => ref.set(o),
+      listS: async () => (await col.orderBy("end","desc").limit(500).get()).docs.map(x => x.data()),
+      setS: x => col.doc(x.id).set(x)
+    });
+  });
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>
