@@ -6,6 +6,8 @@ Trang tự học ASP.NET Core cho dev React: lộ trình 16 tuần, bài học, 
 
 Mỗi module có một bài học Markdown trong `lessons/<id>.md` (ví dụ `lessons/c1.md`, `lessons/a2.md`). Id của module nằm trong mảng `PHASES` ở `index.html`. Sửa hoặc viết thêm thẳng vào file Markdown, push lên là trang cập nhật.
 
+Câu hỏi phỏng vấn của từng chương nằm ở `interview/<id>.md`, hiện ở cuối bài học. Mỗi file chia hai mục `## Junior` và `## Middle`; mỗi câu hỏi là một dòng `### Câu hỏi`, đáp án viết bằng Markdown ngay bên dưới.
+
 Cú pháp hỗ trợ: `##`/`###` tiêu đề, đoạn văn, `- ` danh sách, `1. ` danh sách số, bảng `| a | b |`, khối code ```` ``` ````, `> ` hộp ghi chú, `**đậm**`, `` `code` ``, `[link](https://...)`.
 
 - Trên claude.ai: tiến độ lưu vào tài khoản Claude, có Mentor AI.

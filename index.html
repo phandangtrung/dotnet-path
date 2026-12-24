@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lộ trình .NET backend</title>
-<meta name="claude:search" content="Ứng dụng tự học ASP.NET Core cho lập trình viên React muốn ứng tuyển backend .NET junior. Có lộ trình 16 tuần theo module, bài học đọc được cho từng module kèm code mẫu, bài tập có thể đánh dấu, quiz, thẻ nhớ lặp lại ngắt quãng, bài dịch code JavaScript sang C#, mentor AI và phòng tập trung với bộ đếm Pomodoro, điểm XP, chuỗi ngày và huy hiệu. Giao diện trắng đen, mảng xám bê tông và một điểm nhấn vàng.">
+<meta name="claude:search" content="Ứng dụng tự học ASP.NET Core cho lập trình viên React muốn ứng tuyển backend .NET junior. Có lộ trình 16 tuần theo module, bài học đọc được cho từng module kèm code mẫu, bài tập có thể đánh dấu, quiz, thẻ nhớ lặp lại ngắt quãng, bài dịch code JavaScript sang C#, câu hỏi phỏng vấn Junior và Middle theo từng chương, mentor AI và phòng tập trung với bộ đếm Pomodoro, điểm XP, chuỗi ngày và huy hiệu. Giao diện trắng đen, mảng xám bê tông và một điểm nhấn vàng.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -205,6 +205,16 @@ details.iq .a{padding:8px 0 4px}
 .code .copy{float:none}
 .lsend{border-top:2px solid var(--line);margin-top:40px;padding-top:24px}
 .lsnav{justify-content:space-between;margin-top:26px}
+.lsiv{border-top:2px solid var(--line);margin-top:40px;padding-top:24px}
+.lsiv .tabs{margin:12px 0 6px}
+.lsiv .tabs button.on{background:var(--ink);color:var(--bg)}
+.lsiv details.iq summary{display:flex;gap:10px;align-items:baseline;list-style:none}
+.lsiv details.iq summary::-webkit-details-marker{display:none}
+.lsiv details.iq summary::before{content:"+";font-weight:800;width:14px;flex:none}
+.lsiv details.iq[open] summary::before{content:"−"}
+.lsiv .a{padding-left:24px}
+.lvl{flex:none;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;border:1.5px solid var(--ink)}
+.lvl.middle{background:var(--ink);color:var(--bg)}
 .lsnav a{font-weight:700;max-width:48%}
 footer{border-top:2px solid var(--line)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -359,6 +369,8 @@ footer{border-top:2px solid var(--line)}
     <div class="row" id="lsChips" style="margin-top:12px"></div>
     <article class="lesson" id="lsBody"><p class="mute">Đang tải bài học…</p></article>
     <div class="lsend" id="lsEnd"></div>
+    <div class="lsiv" id="lsIv"></div>
+    <div class="row lsnav" id="lsNav"></div>
   </div></div>
 </section>
 
@@ -400,7 +412,7 @@ footer{border-top:2px solid var(--line)}
   </div></div>
   <div class="band" style="border-top:2px solid var(--line)"><div class="wrap">
     <h2>Câu hỏi phỏng vấn thường gặp</h2>
-    <p class="mute">Tự trả lời thành tiếng trước, rồi mới mở đáp án. Đánh dấu khi bạn trả lời trôi chảy.</p>
+    <p class="mute">Tự trả lời thành tiếng trước, rồi mới mở đáp án. Đánh dấu khi bạn trả lời trôi chảy. Câu hỏi theo từng chương, cả mức Junior và Middle, nằm ở cuối mỗi bài học.</p>
     <div id="iqs" style="max-width:900px;margin-top:10px"></div>
   </div></div>
 </section>
@@ -670,7 +682,7 @@ const PRESETS = [{id:"25",f:25,b:5,l:"25 / 5"},{id:"50",f:50,b:10,l:"50 / 10"},{
 /* ========================= STATE ========================= */
 const LS = "dnp-v1";
 const today = (d = new Date()) => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const blankP = () => ({v:1, xp:0, ex:{}, quiz:{}, cards:{}, trans:{}, daily:{}, check:{}, iq:{}, read:{}, goal:60, interviews:0});
+const blankP = () => ({v:1, xp:0, ex:{}, quiz:{}, cards:{}, trans:{}, daily:{}, check:{}, iq:{}, read:{}, miq:{}, goal:60, interviews:0});
 let P = blankP(), SESS = [], drafts = {};
 /* store: nơi lưu ngoài trình duyệt. Trên claude.ai là db của Claude; trên GitHub Pages là Firebase.
    {label, getP() -> object | null (chắc chắn chưa có) | undefined (chưa rõ), setP(obj), listS() -> [], setS(session)} */
@@ -1001,6 +1013,7 @@ async function renderLesson(id) {
   $("lsMeta").textContent = `Bài ${i+1}/${MODS.length} · ${ph.n}`;
   $("lsChips").innerHTML = `<span class="chip">${esc(ph.w)}</span><span class="chip">Khoá học: section ${esc(m.sec.join(", "))}</span>${m.skim ? `<span class="chip skim">Lướt nhanh</span>` : ""}${P.read[id] ? `<span class="chip">Đã đọc</span>` : ""}`;
   drawLessonEnd(m);
+  loadIv(m);
   if (lessonCache[id] === undefined) {
     $("lsBody").innerHTML = `<p class="mute">Đang tải bài học…</p>`;
     try { const r = await fetch(`lessons/${id}.md`); if (!r.ok) throw new Error(r.status); lessonCache[id] = await r.text(); }
@@ -1009,6 +1022,49 @@ async function renderLesson(id) {
   if (curLesson !== id) return;
   $("lsBody").innerHTML = `<div class="bridge"><b>Cầu nối từ React</b>${esc(m.br)}</div>` + mdToHtml(lessonCache[id]);
 }
+/* Câu hỏi phỏng vấn theo chương: interview/<id>.md, các mục "## Junior" / "## Middle", mỗi câu là "### Câu hỏi" */
+const ivCache = {};
+let ivLevel = "all";
+function parseIv(src) {
+  const out = []; let level = null, cur = null;
+  for (const line of src.replace(/\r/g, "").split("\n")) {
+    const lv = /^##\s+(Junior|Middle)\s*$/i.exec(line);
+    if (lv) { level = lv[1].toLowerCase(); cur = null; continue; }
+    const q = /^###\s+(.+)$/.exec(line);
+    if (q && level) { cur = {l:level, q:q[1].trim(), a:[]}; out.push(cur); continue; }
+    if (cur) cur.a.push(line);
+  }
+  return out.map(x => ({...x, a:x.a.join("\n").trim(), id:hashN(x.l + "|" + x.q).toString(36)}));
+}
+async function loadIv(m) {
+  const box = $("lsIv");
+  if (ivCache[m.id] === undefined) {
+    box.innerHTML = `<h3>Câu hỏi phỏng vấn của chương</h3><p class="mute">Đang tải…</p>`;
+    try { const r = await fetch(`interview/${m.id}.md`); if (!r.ok) throw new Error(r.status); ivCache[m.id] = parseIv(await r.text()); }
+    catch { if (curLesson === m.id) box.innerHTML = `<h3>Câu hỏi phỏng vấn của chương</h3><p class="mute">Không tải được câu hỏi của chương này.</p>`; return; }
+  }
+  if (curLesson === m.id) drawIv(m);
+}
+function ivCount(m) {
+  const list = ivCache[m.id] || [];
+  const done = list.filter(x => P.miq[m.id + ":" + x.id]).length;
+  return `${done}/${list.length} câu đã trả lời trôi chảy`;
+}
+function drawIv(m) {
+  const list = ivCache[m.id] || [];
+  const n = l => list.filter(x => x.l === l).length;
+  const shown = list.filter(x => ivLevel === "all" || x.l === ivLevel);
+  $("lsIv").innerHTML = `<div class="row" style="justify-content:space-between"><h3>Câu hỏi phỏng vấn của chương</h3><span class="chip" id="ivCount">${ivCount(m)}</span></div>
+    <p class="mute small">Tự trả lời thành tiếng trước, rồi mới mở đáp án. Junior là mức tối thiểu để đi phỏng vấn; Middle là câu hỏi đào sâu, nhà tuyển dụng hay hỏi thêm để phân loại ứng viên.</p>
+    <div class="tabs row">
+      <button data-ivl="all" class="${ivLevel === "all" ? "on" : ""}">Tất cả (${list.length})</button>
+      <button data-ivl="junior" class="${ivLevel === "junior" ? "on" : ""}">Junior (${n("junior")})</button>
+      <button data-ivl="middle" class="${ivLevel === "middle" ? "on" : ""}">Middle (${n("middle")})</button>
+    </div>
+    ${shown.map(x => { const k = m.id + ":" + x.id; return `<details class="iq"><summary><span class="lvl ${x.l}">${x.l === "junior" ? "Junior" : "Middle"}</span><span>${inline(x.q)}</span></summary><div class="a lesson">${mdToHtml(x.a)}</div><label class="row small" style="gap:8px;padding-left:24px"><input type="checkbox" data-miq="${esc(k)}" ${P.miq[k] ? "checked" : ""}> Mình đã trả lời trôi chảy câu này</label></details>`; }).join("") || `<p class="mute">Chưa có câu hỏi ở mức này.</p>`}
+    ${sampleFn ? `<div class="row" style="margin-top:16px"><button data-ivmentor="${m.id}">Phỏng vấn thử chương này với Mentor AI</button></div>` : ""}`;
+}
+
 function drawLessonEnd(m) {
   const i = MODS.indexOf(m), prev = MODS[i-1], next = MODS[i+1], read = P.read[m.id];
   const todo = m.ex[0].find((_, k) => !P.ex[m.id+"."+k]);
@@ -1019,8 +1075,8 @@ function drawLessonEnd(m) {
       <button class="pri" id="lsRead" ${read ? "disabled" : ""}>${read ? "Đã đọc xong" : "Đánh dấu đã đọc (+10 XP)"}</button>
       ${QUIZ.some(q => q.m === m.id) ? `<button data-quizm="${m.id}">Làm quiz</button>` : ""}
       <button data-focus="${esc(todo || m.t)}">Bấm giờ làm bài tập</button>
-    </div>
-    <div class="row lsnav">${prev ? `<a href="#lesson-${prev.id}">Bài trước: ${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a href="#lesson-${next.id}">Bài sau: ${esc(next.t)}</a>` : ""}</div>`;
+    </div>`;
+  $("lsNav").innerHTML = `${prev ? `<a href="#lesson-${prev.id}">Bài trước: ${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a href="#lesson-${next.id}">Bài sau: ${esc(next.t)}</a>` : ""}`;
   $("lsRead").onclick = () => { P.read[m.id] = Date.now(); addXp(10, "đọc xong bài học"); renderLesson(m.id); };
 }
 
@@ -1212,11 +1268,18 @@ function bind() {
       if ($("v-lesson").classList.contains("on")) drawLessonEnd(MODS.find(m => m.id === curLesson));
       renderToday();
     }
+    if (x.dataset.miq) {
+      if (x.checked) P.miq[x.dataset.miq] = 1; else delete P.miq[x.dataset.miq];
+      addXp(x.checked ? 5 : -5, x.checked ? "luyện phỏng vấn" : "");
+      const m = MODS.find(mm => mm.id === curLesson); if (m && $("ivCount")) $("ivCount").textContent = ivCount(m);
+    }
     if (x.dataset.ck) { if (x.checked) P.check[x.dataset.ck] = 1; else delete P.check[x.dataset.ck]; addXp(x.checked ? 10 : -10, x.checked ? "kỹ năng đi làm" : ""); renderCareer(); }
     if (x.dataset.iq) { if (x.checked) P.iq[x.dataset.iq] = 1; else delete P.iq[x.dataset.iq]; addXp(x.checked ? 10 : -10, x.checked ? "luyện phỏng vấn" : ""); renderCareer(); }
   });
   document.addEventListener("click", e => {
     const cp = e.target.closest("[data-copy]"); if (cp) { copy(cp.nextElementSibling.textContent); return; }
+    const ivl = e.target.closest("[data-ivl]"); if (ivl) { ivLevel = ivl.dataset.ivl; const m = MODS.find(mm => mm.id === curLesson); if (m) drawIv(m); return; }
+    const ivm = e.target.closest("[data-ivmentor]"); if (ivm) { const m = MODS.find(mm => mm.id === ivm.dataset.ivmentor); mMode = "interview"; chat = []; drawModes(); drawChat(); $("mIn").value = `Phỏng vấn mình về chương “${m.t}”. Bắt đầu với 3 câu mức Junior, nếu mình trả lời tốt thì chuyển sang mức Middle.`; go("mentor"); return; }
     const f = e.target.closest("[data-focus]"); if (f) { $("task").value = f.dataset.focus; go("today"); setTimeout(() => $("btnStart").focus(), 50); return; }
     const q = e.target.closest("[data-quizm]"); if (q) { ptab = "quiz"; qz.filter = q.dataset.quizm; quizOptions(); buildQuiz(); go("practice"); return; }
     const a = e.target.closest("[data-ask]"); if (a) { const m = MODS.find(x => x.id === a.dataset.ask); mMode = "explain"; chat = []; drawModes(); drawChat(); $("mIn").value = `Tóm tắt module “${m.t}” cho mình: 5 ý quan trọng nhất và lỗi junior hay mắc.`; go("mentor"); return; }
