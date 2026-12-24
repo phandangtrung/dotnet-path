@@ -49,3 +49,7 @@ rồi mở http://localhost:8080 (`localhost` có sẵn trong Authorized domains
 ## Chuyển dữ liệu cũ sang
 
 Trên trang cũ (claude.ai) bấm **Sao chép bản sao lưu** ở cuối trang. Trên trang mới, đăng nhập Google rồi bấm **Khôi phục** và dán vào.
+
+## Ghi chú theo bài
+
+Mỗi bài học có một ô ghi chú vàng ở cạnh màn hình (Alt+N để ẩn/hiện, nút "Sang trái/Sang phải" để đổi bên). Ghi chú lưu trong tiến độ (`notes` trong document `users/{uid}`), nên đồng bộ qua Firebase và có trong bản sao lưu. Trang `#notes` hiện tất cả ghi chú theo chương, cho tìm kiếm, sửa và sao chép toàn bộ dưới dạng Markdown.

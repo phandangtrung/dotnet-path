@@ -217,6 +217,30 @@ details.iq .a{padding:8px 0 4px}
 .lvl.middle{background:var(--ink);color:var(--bg)}
 .lsnav a{font-weight:700;max-width:48%}
 footer{border-top:2px solid var(--line)}
+/* Sticky note */
+.sn{position:fixed;top:96px;width:min(340px,calc(100vw - 24px));z-index:8;background:var(--y);color:#111;border:2px solid #111;border-radius:8px;box-shadow:4px 4px 0 #111;display:flex;flex-direction:column;max-height:calc(100vh - 120px)}
+.sn.r{right:12px}.sn.l{left:12px}
+.sn[hidden],.sntab[hidden]{display:none}
+.sn .hd{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 12px;border-bottom:2px solid #111}
+.sn .hd b{flex:1;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sn .hd button{min-height:36px;padding:0 8px;border:0;background:transparent;color:#111;font-size:14px;text-decoration:underline}
+.sn textarea{flex:1;border:0;border-radius:0;background:transparent;color:#111;min-height:260px;height:44vh;resize:vertical;padding:12px;font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+.sn textarea:focus-visible{outline:none;box-shadow:inset 0 0 0 3px #111}
+.sn textarea::placeholder{color:#55554f}
+.sn .ft{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;border-top:1.5px solid #111;font-size:13px;color:#333}
+.sn .ft a{color:#111;font-weight:700}
+.sntab{position:fixed;top:140px;z-index:8;min-height:44px;padding:0 12px;background:var(--y);color:#111;border:2px solid #111;font-weight:700;writing-mode:vertical-rl;padding:12px 6px}
+.sntab.r{right:0;border-right:0;border-radius:8px 0 0 8px}.sntab.l{left:0;border-left:0;border-radius:0 8px 8px 0;transform:rotate(180deg)}
+@media(max-width:700px){.sn{top:auto;bottom:0;left:0!important;right:0!important;width:100%;border-radius:10px 10px 0 0;box-shadow:none;max-height:60vh}.sn textarea{height:34vh;min-height:140px}.sntab{top:auto;bottom:80px}}
+.notes .nph{border-top:2px solid var(--line);padding-top:18px;margin-top:26px}
+.notes .ncard{border:2px solid var(--soft);border-radius:10px;padding:14px 16px;margin-top:12px}
+.notes .ncard.has{border-color:var(--ink)}
+.notes .ncard textarea{min-height:110px;font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;margin-top:8px}
+.notes .ncard .view-md{margin-top:6px}
+.notes .ncard .view-md>:first-child{margin-top:0}
+mark{background:var(--y);color:#111}
+@media(min-width:1100px){body.sn-r #v-lesson>.band{padding-right:372px}body.sn-l #v-lesson>.band{padding-left:372px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -228,6 +252,7 @@ footer{border-top:2px solid var(--line)}
     <a href="#roadmap" data-v="roadmap">Lộ trình</a>
     <a href="#practice" data-v="practice">Luyện tập</a>
     <a href="#mentor" data-v="mentor">Mentor AI</a>
+    <a href="#notes" data-v="notes">Ghi chú</a>
     <a href="#career" data-v="career">Sẵn sàng đi làm</a>
   </nav>
   <div class="me"><span id="hdrLevel">Cấp 1</span><b id="hdrXp">0 XP</b><span class="chip" id="hdrStreak">Chuỗi 0 ngày</span></div>
@@ -391,6 +416,27 @@ footer{border-top:2px solid var(--line)}
   </div></div>
 </section>
 
+<!-- NOTES -->
+<section class="view" id="v-notes">
+  <div class="band"><div class="wrap notes">
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div><h2>Ghi chú theo chương</h2><p class="mute" id="nStat" style="margin:4px 0 0"></p></div>
+      <div class="row">
+        <button id="nExport">Sao chép tất cả (Markdown)</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <label for="nSearch" class="sr">Tìm trong ghi chú</label>
+      <input type="text" id="nSearch" placeholder="Tìm trong ghi chú…" style="max-width:360px">
+      <label class="row small" style="gap:8px"><input type="checkbox" id="nAll"> Hiện cả chương chưa có ghi chú</label>
+      <span class="small">Ô ghi chú nằm bên</span>
+      <div class="tabs row" id="nSide" style="margin:0"><button data-side="l">Trái</button><button data-side="r">Phải</button></div>
+    </div>
+    <p class="mute small" style="margin-top:10px">Ghi chú hỗ trợ Markdown đơn giản: <code>**đậm**</code>, <code>`code`</code>, dòng bắt đầu bằng <code>- </code> là danh sách, khối <code>```</code> là code.</p>
+    <div id="nList"></div>
+  </div></div>
+</section>
+
 <!-- CAREER -->
 <section class="view" id="v-career">
   <div class="ready">
@@ -445,6 +491,13 @@ footer{border-top:2px solid var(--line)}
   <div class="row" style="margin-top:12px"><button class="pri" id="impOk">Khôi phục</button><button id="impNo">Huỷ</button></div>
 </div></div>
 
+<aside class="sn r" id="sn" hidden aria-label="Ghi chú của bài">
+  <div class="hd"><b id="snTitle">Ghi chú</b><button id="snSide" title="Đổi bên">Sang trái</button><button id="snHide" title="Ẩn ô ghi chú (Alt+N)">Ẩn</button></div>
+  <label for="snText" class="sr">Ghi chú cho bài đang học</label>
+  <textarea id="snText" placeholder="Ghi lại điều bạn vừa hiểu, câu hỏi còn thắc mắc, đoạn code cần nhớ… Tự động lưu."></textarea>
+  <div class="ft"><span id="snSaved">Tự động lưu</span><a href="#notes">Tất cả ghi chú</a></div>
+</aside>
+<button class="sntab r" id="snTab" hidden title="Mở ô ghi chú (Alt+N)">Ghi chú</button>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -682,7 +735,7 @@ const PRESETS = [{id:"25",f:25,b:5,l:"25 / 5"},{id:"50",f:50,b:10,l:"50 / 10"},{
 /* ========================= STATE ========================= */
 const LS = "dnp-v1";
 const today = (d = new Date()) => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const blankP = () => ({v:1, xp:0, ex:{}, quiz:{}, cards:{}, trans:{}, daily:{}, check:{}, iq:{}, read:{}, miq:{}, goal:60, interviews:0});
+const blankP = () => ({v:1, xp:0, ex:{}, quiz:{}, cards:{}, trans:{}, daily:{}, check:{}, iq:{}, read:{}, miq:{}, notes:{}, goal:60, interviews:0});
 let P = blankP(), SESS = [], drafts = {};
 /* store: nơi lưu ngoài trình duyệt. Trên claude.ai là db của Claude; trên GitHub Pages là Firebase.
    {label, getP() -> object | null (chắc chắn chưa có) | undefined (chưa rõ), setP(obj), listS() -> [], setS(session)} */
@@ -741,7 +794,7 @@ function streak() {
 }
 
 /* ========================= HEADER / ROUTING ========================= */
-const VIEWS = ["today","roadmap","practice","mentor","career"];
+const VIEWS = ["today","roadmap","practice","mentor","notes","career"];
 function route() {
   const h = location.hash.slice(1), lm = /^lesson-([a-z0-9]+)$/.exec(h);
   const v = lm ? "lesson" : VIEWS.includes(h) ? h : "today";
@@ -751,6 +804,8 @@ function route() {
   if (v === "roadmap") renderRoadmap();
   if (v === "practice") renderPractice();
   if (v === "career") renderCareer();
+  if (v === "notes") renderNotes();
+  drawSticky();
   if (v === "today") renderToday();
 }
 function go(v) { if (location.hash !== "#"+v) location.hash = v; else route(); scrollTo(0,0); }
@@ -1014,6 +1069,7 @@ async function renderLesson(id) {
   $("lsChips").innerHTML = `<span class="chip">${esc(ph.w)}</span><span class="chip">Khoá học: section ${esc(m.sec.join(", "))}</span>${m.skim ? `<span class="chip skim">Lướt nhanh</span>` : ""}${P.read[id] ? `<span class="chip">Đã đọc</span>` : ""}`;
   drawLessonEnd(m);
   loadIv(m);
+  drawSticky();
   if (lessonCache[id] === undefined) {
     $("lsBody").innerHTML = `<p class="mute">Đang tải bài học…</p>`;
     try { const r = await fetch(`lessons/${id}.md`); if (!r.ok) throw new Error(r.status); lessonCache[id] = await r.text(); }
@@ -1235,6 +1291,81 @@ function renderCareer() {
   $("iqs").innerHTML = IQS.map(q => `<details class="iq"><summary>${esc(q.q)}</summary><div class="a">${esc(q.a)}</div><label class="row small" style="gap:8px"><input type="checkbox" data-iq="${q.id}" ${P.iq[q.id]?"checked":""}> Mình đã trả lời trôi chảy câu này</label></details>`).join("");
 }
 
+/* ========================= GHI CHÚ ========================= */
+/* P.notes[modId] = {t: nội dung, u: thời điểm sửa}. Cài đặt ô ghi chú (bên nào, ẩn/hiện) lưu theo thiết bị. */
+const SN = {side:"r", open:true, ...(lsGet(LS+"-sn") || {})};
+const saveSN = () => lsSet(LS+"-sn", SN);
+const noteOf = id => P.notes?.[id]?.t || "";
+const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
+const whenTxt = t => !t ? "" : today(new Date(t)) === today() ? "hôm nay " + hhmm(t) : new Date(t).toLocaleDateString("vi-VN") + " " + hhmm(t);
+let noteT = 0;
+function setNote(id, text) {
+  if (!P.notes) P.notes = {};
+  if (text.trim()) P.notes[id] = {t: text, u: Date.now()}; else delete P.notes[id];
+  clearTimeout(noteT); noteT = setTimeout(persist, 400);
+}
+function drawSticky() {
+  const onLesson = $("v-lesson").classList.contains("on") && curLesson;
+  const m = onLesson && MODS.find(x => x.id === curLesson);
+  const sn = $("sn"), tab = $("snTab");
+  sn.className = "sn " + SN.side; tab.className = "sntab " + SN.side;
+  sn.hidden = !m || !SN.open; tab.hidden = !m || SN.open;
+  document.body.classList.toggle("sn-r", !sn.hidden && SN.side === "r"); document.body.classList.toggle("sn-l", !sn.hidden && SN.side === "l");
+  if (!m) return;
+  $("snSide").textContent = SN.side === "r" ? "Sang trái" : "Sang phải";
+  $("snTitle").textContent = "Ghi chú · " + m.t;
+  const ta = $("snText");
+  if (ta.dataset.mod !== m.id || document.activeElement !== ta) { ta.value = noteOf(m.id); ta.dataset.mod = m.id; }
+  const u = P.notes?.[m.id]?.u; $("snSaved").textContent = u ? "Đã lưu " + whenTxt(u) : "Tự động lưu";
+  tab.textContent = noteOf(m.id) ? "Ghi chú •" : "Ghi chú";
+}
+function toggleSticky(open = !SN.open) {
+  SN.open = open; saveSN(); drawSticky();
+  if (open && !$("sn").hidden) $("snText").focus(); else if (!$("snTab").hidden) $("snTab").focus();
+}
+let nEdit = null;
+function renderNotes() {
+  const q = $("nSearch").value.trim().toLowerCase(), all = $("nAll").checked;
+  const notes = P.notes || {}, ids = Object.keys(notes).filter(id => MODS.some(m => m.id === id));
+  const words = ids.reduce((a, id) => a + (notes[id].t.trim().split(/\s+/).length), 0);
+  $("nStat").textContent = ids.length ? `${ids.length}/${MODS.length} chương có ghi chú · ${words} từ` : "Chưa có ghi chú nào. Mở một bài học, ô ghi chú vàng nằm ở cạnh màn hình.";
+  document.querySelectorAll("#nSide [data-side]").forEach(b => b.classList.toggle("on", b.dataset.side === SN.side));
+  const hl = h => !q ? h : h.replace(/(^|>)([^<]+)/g, (_, a, t) => a + t.replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), x => `<mark>${x}</mark>`));
+  let out = "", shown = 0;
+  for (const ph of PHASES) {
+    const mods = MODS.filter(m => m.ph === ph.id).filter(m => {
+      const t = noteOf(m.id);
+      if (q) return t.toLowerCase().includes(q) || m.t.toLowerCase().includes(q);
+      return t || all || nEdit === m.id;
+    });
+    if (!mods.length) continue;
+    out += `<div class="nph"><h3>${esc(ph.n)}</h3>`;
+    for (const m of mods) {
+      shown++;
+      const t = noteOf(m.id), u = P.notes?.[m.id]?.u, ed = nEdit === m.id;
+      out += `<div class="ncard ${t ? "has" : ""}" id="nc-${m.id}">
+        <div class="row" style="justify-content:space-between"><b>${esc(m.t)}</b><span class="row small">${u ? `<span class="mute">Sửa ${whenTxt(u)}</span>` : ""}<a href="#lesson-${m.id}">Mở bài</a>
+        ${ed ? `<button class="pri" data-ndone="${m.id}">Xong</button>` : `<button data-nedit="${m.id}">${t ? "Sửa" : "Viết ghi chú"}</button>`}</span></div>
+        ${ed ? `<label for="nt-${m.id}" class="sr">Ghi chú ${esc(m.t)}</label><textarea id="nt-${m.id}" data-note="${m.id}">${esc(t)}</textarea>`
+             : t ? `<div class="lesson view-md">${hl(mdToHtml(t))}</div>` : ""}
+      </div>`;
+    }
+    out += `</div>`;
+  }
+  $("nList").innerHTML = out || `<p class="mute" style="margin-top:20px">${q ? "Không có ghi chú nào khớp." : ""}</p>`;
+  if (nEdit) { const ta = $("nt-" + nEdit); if (ta) { ta.style.height = Math.max(140, ta.scrollHeight + 4) + "px"; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
+}
+function notesMarkdown() {
+  let out = "# Ghi chú học .NET\n";
+  for (const ph of PHASES) {
+    const mods = MODS.filter(m => m.ph === ph.id && noteOf(m.id));
+    if (!mods.length) continue;
+    out += `\n## ${ph.n}\n`;
+    for (const m of mods) out += `\n### ${m.t}\n\n${noteOf(m.id).trim()}\n`;
+  }
+  return out;
+}
+
 /* ========================= COPY / BACKUP ========================= */
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast("Đã sao chép"); } catch { toast("Trình duyệt không cho sao chép, hãy chọn và copy thủ công."); } }
 
@@ -1260,6 +1391,16 @@ function bind() {
     if (document.hidden) { T.leaves++; saveTimer(); }
     else toast(`Chào mừng quay lại. Còn ${fmt(T.left)}, tiếp nào.`);
   });
+  $("snText").addEventListener("input", e => { const id = e.target.dataset.mod; if (!id) return; setNote(id, e.target.value); $("snSaved").textContent = "Đã lưu " + whenTxt(Date.now()); $("snTab").textContent = e.target.value.trim() ? "Ghi chú •" : "Ghi chú"; });
+  $("snHide").onclick = () => toggleSticky(false);
+  $("snTab").onclick = () => toggleSticky(true);
+  $("snSide").onclick = () => { SN.side = SN.side === "r" ? "l" : "r"; saveSN(); drawSticky(); };
+  $("nSide").onclick = e => { const b = e.target.closest("[data-side]"); if (b) { SN.side = b.dataset.side; saveSN(); renderNotes(); toast(`Ô ghi chú sẽ nằm bên ${SN.side === "r" ? "phải" : "trái"} màn hình.`); } };
+  $("nSearch").oninput = () => renderNotes();
+  $("nAll").onchange = () => renderNotes();
+  $("nExport").onclick = () => copy(notesMarkdown());
+  $("nList").addEventListener("input", e => { const id = e.target.dataset.note; if (id) { setNote(id, e.target.value); e.target.style.height = Math.max(140, e.target.scrollHeight + 4) + "px"; } });
+  document.addEventListener("keydown", e => { if (e.altKey && (e.code === "KeyN") && $("v-lesson").classList.contains("on")) { e.preventDefault(); toggleSticky(); } });
   document.addEventListener("change", e => {
     const x = e.target;
     if (x.dataset.ex) {
@@ -1278,6 +1419,8 @@ function bind() {
   });
   document.addEventListener("click", e => {
     const cp = e.target.closest("[data-copy]"); if (cp) { copy(cp.nextElementSibling.textContent); return; }
+    const ne = e.target.closest("[data-nedit]"); if (ne) { nEdit = ne.dataset.nedit; renderNotes(); return; }
+    const nd = e.target.closest("[data-ndone]"); if (nd) { nEdit = null; persist(); renderNotes(); toast("Đã lưu ghi chú"); return; }
     const ivl = e.target.closest("[data-ivl]"); if (ivl) { ivLevel = ivl.dataset.ivl; const m = MODS.find(mm => mm.id === curLesson); if (m) drawIv(m); return; }
     const ivm = e.target.closest("[data-ivmentor]"); if (ivm) { const m = MODS.find(mm => mm.id === ivm.dataset.ivmentor); mMode = "interview"; chat = []; drawModes(); drawChat(); $("mIn").value = `Phỏng vấn mình về chương “${m.t}”. Bắt đầu với 3 câu mức Junior, nếu mình trả lời tốt thì chuyển sang mức Middle.`; go("mentor"); return; }
     const f = e.target.closest("[data-focus]"); if (f) { $("task").value = f.dataset.focus; go("today"); setTimeout(() => $("btnStart").focus(), 50); return; }
