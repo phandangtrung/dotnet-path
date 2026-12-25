@@ -205,6 +205,12 @@ details.iq .a{padding:8px 0 4px}
 .code .copy{float:none}
 .lsend{border-top:2px solid var(--line);margin-top:40px;padding-top:24px}
 .lsnav{justify-content:space-between;margin-top:26px}
+.lesson details.toc{border:2px solid var(--line);border-radius:10px;padding:4px 14px 10px;margin:16px 0}
+.lesson details.toc summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.lesson details.toc .row{gap:4px 6px}
+.lesson details.toc button{min-height:36px;font-size:14px;padding:0 10px;text-align:left}
+.lesson details.toc button.hot{background:var(--y);color:#111;border-color:#111}
+.lesson h2,#lsEnd,#lsIv{scroll-margin-top:90px}
 .lesson details.sol{border:2px solid var(--soft);border-radius:8px;padding:0 14px;margin:12px 0}
 .lesson details.sol[open]{border-color:var(--ink);padding-bottom:6px}
 .lesson details.sol summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
@@ -1287,6 +1293,13 @@ async function renderLesson(id) {
   }
   if (curLesson !== id) return;
   $("lsBody").innerHTML = `<div class="bridge"><b>Cầu nối từ React</b>${esc(m.br)}</div>` + mdToHtml(lessonCache[id]);
+  const hs = [...$("lsBody").querySelectorAll("h2")];
+  hs.forEach((h, k) => { h.id = "sec-" + k; });
+  if (hs.length > 3) {
+    const toc = document.createElement("details"); toc.className = "toc"; toc.open = innerWidth > 900;
+    toc.innerHTML = `<summary>Mục lục · ${hs.length} phần</summary><div class="row">${hs.map((h, k) => { const t = h.textContent, hot = /^(Thử ngay|Lab\b)/.test(t); return `<button class="${hot ? "hot" : "ghost"}" data-toc="${k}">${esc(t)}</button>`; }).join("")}<button class="ghost" data-toc="ex">Bài tập của module</button><button class="ghost" data-toc="iv">Câu hỏi phỏng vấn</button></div>`;
+    $("lsBody").querySelector(".bridge").after(toc);
+  }
   if (!inSession()) renderLsFocus(m);
 }
 /* Câu hỏi phỏng vấn theo chương: interview/<id>.md, các mục "## Junior" / "## Middle", mỗi câu là "### Câu hỏi" */
@@ -1636,6 +1649,7 @@ function bind() {
     const cp = e.target.closest("[data-copy]"); if (cp) { copy(cp.nextElementSibling.textContent); return; }
     const ne = e.target.closest("[data-nedit]"); if (ne) { nEdit = ne.dataset.nedit; renderNotes(); return; }
     const nd = e.target.closest("[data-ndone]"); if (nd) { nEdit = null; persist(); renderNotes(); toast("Đã lưu ghi chú"); return; }
+    const tc = e.target.closest("[data-toc]"); if (tc) { const k = tc.dataset.toc, el = k === "ex" ? $("lsEnd") : k === "iv" ? $("lsIv") : $("sec-" + k); el?.scrollIntoView({behavior:"smooth", block:"start"}); return; }
     const ivl = e.target.closest("[data-ivl]"); if (ivl) { ivLevel = ivl.dataset.ivl; const m = MODS.find(mm => mm.id === curLesson); if (m) drawIv(m); return; }
     const ivm = e.target.closest("[data-ivmentor]"); if (ivm) { const m = MODS.find(mm => mm.id === ivm.dataset.ivmentor); mMode = "interview"; chat = []; drawModes(); drawChat(); $("mIn").value = `Phỏng vấn mình về chương “${m.t}”. Bắt đầu với 3 câu mức Junior, nếu mình trả lời tốt thì chuyển sang mức Middle.`; go("mentor"); return; }
     const f = e.target.closest("[data-focus]"); if (f) {
