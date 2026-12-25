@@ -205,6 +205,10 @@ details.iq .a{padding:8px 0 4px}
 .code .copy{float:none}
 .lsend{border-top:2px solid var(--line);margin-top:40px;padding-top:24px}
 .lsnav{justify-content:space-between;margin-top:26px}
+.lesson details.sol{border:2px solid var(--soft);border-radius:8px;padding:0 14px;margin:12px 0}
+.lesson details.sol[open]{border-color:var(--ink);padding-bottom:6px}
+.lesson details.sol summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.lesson .lab-h{display:inline-block}
 .lsiv{border-top:2px solid var(--line);margin-top:40px;padding-top:24px}
 .lsiv .tabs{margin:12px 0 6px}
 .lsiv .tabs button.on{background:var(--ink);color:var(--bg)}
@@ -528,15 +532,17 @@ mark{background:var(--y);color:#111}
 "use strict";
 /* ========================= CONTENT ========================= */
 const PHASES = [
- {id:"p1", n:"C# cho người viết TypeScript", w:"Tuần 1–2", sec:"Section 31 (C# Essentials) — kéo lên đầu", why:"Khoá để C# ở cuối như phần tuỳ chọn. Với bạn thì ngược lại: học C# trước qua so sánh với TS giúp mọi section sau dễ hơn nhiều. Bạn đã hiểu lập trình, nên chỉ cần học cái khác.", mods:[
+ {id:"p1", n:"C# cho người viết TypeScript", w:"Tuần 1–3", sec:"Section 31 (C# Essentials) — kéo lên đầu", why:"Khoá để C# ở cuối như phần tuỳ chọn. Với bạn thì ngược lại: học C# trước qua so sánh với TS giúp mọi section sau dễ hơn nhiều. Bạn đã hiểu lập trình, nên chỉ cần học cái khác.", mods:[
   {id:"c1", t:"Cú pháp và hệ kiểu: từ TS sang C#", sec:["31"], br:"let/const → var/const; interface của TS là structural (giống hình là được), của C# là nominal (phải khai báo implement). string | null ↔ string? khi bật nullable. Spread {...u, name} ↔ with-expression của record.", learn:["Cài .NET 10 SDK, VS Code + C# Dev Kit hoặc Rider; dotnet new, dotnet run, dotnet watch (≈ nodemon)","Value type (int, struct) và reference type (class, string)","Nullable reference types, ?. và ??","string interpolation $\"...\", record, enum","switch expression và pattern matching"], ex:[
-    ["Cài SDK, tạo console app bằng dotnet new console, chạy bằng dotnet watch","Viết lại 3 hàm util bạn hay dùng ở FE (formatCurrency, slugify, debounce-like) sang C#","Tạo record Product và class ProductClass, so sánh == giữa hai bản sao để thấy value vs reference equality","Viết hàm phân loại HTTP status bằng switch expression (2xx, 4xx, 5xx)"]], out:"Một console app nhỏ trên GitHub, đọc được code C# cơ bản không cần tra."},
+    ["Cài SDK, tạo console app bằng dotnet new console, chạy bằng dotnet watch","Viết lại 3 hàm util bạn hay dùng ở FE (formatCurrency, slugify, debounce-like) sang C#","Tạo record Product và class ProductClass, so sánh == giữa hai bản sao để thấy value vs reference equality","Viết hàm phân loại HTTP status bằng switch expression (2xx, 4xx, 5xx)","Lab 1: khởi tạo solution Expense Tracker, menu nhập và xem chi tiêu"]], out:"Một console app nhỏ trên GitHub, đọc được code C# cơ bản không cần tra."},
   {id:"c2", t:"OOP, interface, generics", sec:["31"], br:"Props interface ↔ interface C#; generic component <T> ↔ List<T>, Repository<T>. Khác lớn nhất: C# dùng class và kế thừa nhiều hơn hẳn React hiện đại, nên đây là phần cần luyện tay.", learn:["Class, constructor, primary constructor, property { get; set; init; }","Access modifier: public, private, protected, internal","abstract class và interface, khi nào dùng cái nào","Generics và constraint where T : class","Extension method (≈ thêm method vào prototype nhưng an toàn)"], ex:[
-    ["Interface IShape với Area(); class Circle, Rectangle; in tổng diện tích một danh sách IShape","Viết Result<T> (Success/Error) giống {data, error} của React Query","Viết extension method ToSlug() cho string","Viết generic InMemoryRepository<T> có Add, GetById, GetAll"]], out:"Hiểu vì sao code .NET có nhiều interface và tự viết được generic class."},
+    ["Interface IShape với Area(); class Circle, Rectangle; in tổng diện tích một danh sách IShape","Viết Result<T> (Success/Error) giống {data, error} của React Query","Viết extension method ToSlug() cho string","Viết generic InMemoryRepository<T> có Add, GetById, GetAll","Lab 2: tách IExpenseRepository, ExpenseService và Result<T>"]], out:"Hiểu vì sao code .NET có nhiều interface và tự viết được generic class."},
   {id:"c3", t:"LINQ và collections", sec:["31"], br:".map → Select, .filter → Where, .reduce → Aggregate/Sum, .find → FirstOrDefault, .some → Any, .flatMap → SelectMany. Khác biệt: LINQ chạy lười (deferred) như generator, chỉ chạy khi bạn duyệt hoặc gọi ToList().", learn:["List<T>, Dictionary<K,V>, HashSet<T>, mảng","IEnumerable<T> và deferred execution","Where, Select, OrderBy, GroupBy, Join, Any, All, Sum, Distinct","Query syntax so với method syntax (dùng method syntax là chính)"], ex:[
-    ["Tạo danh sách 20 đơn hàng giả, viết 10 truy vấn LINQ: tổng doanh thu, top 3 khách, nhóm theo tháng…","Chứng minh deferred execution: tạo query, thêm phần tử, rồi đếm","Làm 3 bài trong tab Dịch React sang C#"]], out:"Viết LINQ tự nhiên như viết array method trong JS."},
+    ["Tạo danh sách 20 đơn hàng giả, viết 10 truy vấn LINQ: tổng doanh thu, top 3 khách, nhóm theo tháng…","Chứng minh deferred execution: tạo query, thêm phần tử, rồi đếm","Làm 3 bài trong tab Dịch React sang C#","Lab 3: ReportService báo cáo theo danh mục, theo tháng và tìm kiếm"]], out:"Viết LINQ tự nhiên như viết array method trong JS."},
   {id:"c4", t:"async/await, Task và exception", sec:["31"], br:"Promise ↔ Task, Promise.all ↔ Task.WhenAll, AbortController ↔ CancellationToken. Khác lớn: .NET có thread pool thật; chặn bằng .Result hay .Wait() có thể làm treo server.", learn:["Task, Task<T>, async all the way","Task.WhenAll, Task.WhenAny","CancellationToken và timeout","try/catch/finally, custom exception","IDisposable và using (≈ hàm cleanup của useEffect)"], ex:[
-    ["Giả lập 3 lời gọi API bằng Task.Delay, chạy song song bằng Task.WhenAll và đo thời gian","Thêm timeout 2 giây bằng CancellationTokenSource","Tạo custom exception NotFoundException và bắt nó ở hàm gọi"]], out:"Giải thích được vì sao async trong .NET khác với event loop của Node."}
+    ["Giả lập 3 lời gọi API bằng Task.Delay, chạy song song bằng Task.WhenAll và đo thời gian","Thêm timeout 2 giây bằng CancellationTokenSource","Tạo custom exception NotFoundException và bắt nó ở hàm gọi","Lab 4: chuyển repository sang async, lưu file JSON an toàn"]], out:"Giải thích được vì sao async trong .NET khác với event loop của Node."},
+  {id:"c5", t:"Delegate, event, lambda và bộ nhớ", sec:["31"], br:"Callback trong JS ↔ Func/Action; addEventListener ↔ event +=; closure giống JS nhưng có bẫy vòng for. GC giống JS, nhưng tài nguyên ngoài bộ nhớ (file, kết nối) cần IDisposable, giống cleanup của useEffect.", learn:["Func, Action và delegate tự khai báo","Lambda, closure và bẫy vòng lặp for","event, EventHandler<T>, đăng ký và huỷ đăng ký","Stack, heap, GC theo thế hệ, StringBuilder","IDisposable, using, attribute và reflection"], ex:[
+    ["Tự viết MyWhere và MySelect bằng extension method, generic, Func và yield return","Viết RetryAsync(Func<Task<bool>>, số lần, delay)","Viết class Countdown phát event Finished","Lab 5: ngân sách theo danh mục, event cảnh báo vượt ngân sách, sắp xếp bằng delegate"]], out:"Hiểu cơ chế phía sau LINQ, middleware và attribute; app console Expense Tracker hoàn chỉnh trên GitHub."}
  ]},
  {id:"p2", n:"Nền tảng ASP.NET Core", w:"Tuần 3–4", sec:"Section 2–7", why:"Đây là xương sống của mọi câu hỏi phỏng vấn. Bạn đã quen Express hoặc Next.js API route, nên mỗi khái niệm đều có chỗ bám.", mods:[
   {id:"a1", t:"Bắt đầu và HTTP", sec:["2","3"], br:"Program.cs ≈ server.js của Express. Kestrel ≈ http server của Node. Bạn đã gọi HTTP hàng ngày từ FE; giờ bạn đứng ở phía trả lời.", learn:["dotnet new web, cấu trúc project, launchSettings.json","Request: method, path, query, header, body","Response: status code, header, content type","Dùng file .http trong VS Code hoặc Postman"], ex:[
@@ -614,6 +620,9 @@ const QUIZ = [
  ["c4","Tương đương `Promise.all` trong C#?",["Task.WhenAll","Task.WaitAll","Parallel.ForEach","await foreach"],"WhenAll là bất đồng bộ; WaitAll chặn thread."],
  ["c4","Vì sao không nên gọi `.Result` trên Task trong ASP.NET Core?",["Chặn thread của thread pool, có thể gây cạn thread hoặc deadlock","Vì chậm gấp đôi","Vì Task không có Result","Vì luôn trả null"],"Hãy async từ đầu đến cuối: controller async, service async, EF async."],
  ["c4","CancellationToken giống thứ gì ở frontend?",["AbortController.signal","useMemo","Promise.race","setTimeout"],"Cả hai đều là tín hiệu huỷ được truyền xuống các lời gọi bất đồng bộ."],
+ ["c5","`Func<string, int>` là hàm thế nào?",["Nhận string, trả int","Nhận int, trả string","Nhận string và int, không trả gì","Không nhận gì, trả string"],"Với Func, kiểu trả về luôn là tham số generic cuối cùng. Không trả gì thì dùng Action."],
+ ["c5","Từ khoá `event` ngăn code bên ngoài làm gì?",["Gán đè bằng = và tự gọi Invoke","Đăng ký bằng +=","Huỷ đăng ký bằng -=","Đọc tên event"],"Bên ngoài chỉ được += và -=. Chỉ class khai báo mới kích hoạt được event."],
+ ["c5","Vì sao vẫn cần `IDisposable` khi .NET đã có GC?",["GC chỉ quản lý bộ nhớ; file, kết nối, socket cần đóng ngay khi dùng xong","GC không chạy trong ASP.NET Core","IDisposable giúp GC chạy nhanh hơn","Để object không bị lên Gen 2"],"GC dọn bộ nhớ vào thời điểm không xác định. Tài nguyên bên ngoài cần được giải phóng chủ động bằng Dispose, thường qua using."],
  ["a1","Status code đúng khi client gửi thiếu tham số bắt buộc?",["400 Bad Request","404 Not Found","500 Internal Server Error","200 kèm thông báo lỗi"],"4xx là lỗi phía client; 400 cho dữ liệu đầu vào sai."],
  ["a1","Kestrel là gì?",["Web server đa nền tảng có sẵn của ASP.NET Core","Một ORM","Thư viện log","Một IDE"],"Ở production thường có reverse proxy như Nginx hoặc Azure đứng trước."],
  ["a2","Middleware gọi `await next(context)` thì điều gì xảy ra?",["Chuyển cho middleware sau; code sau next chạy khi response quay về","Kết thúc pipeline","Chạy song song","Khởi động lại request"],"Pipeline là chuỗi lồng nhau, giống củ hành."],
@@ -669,6 +678,8 @@ const OUT = [
 ].map((r,i) => ({id:"o"+i, m:"out", code:r[0], q:"Đoạn code này in ra gì?", a:r[1], x:r[2]}));
 
 const CARDS = [
+ ["Func và Action","Action: không trả giá trị. Func<..., TResult>: có trả giá trị, kiểu trả về đứng cuối. Func<string,int> nhận string, trả int."],
+ ["Vì sao cần IDisposable khi đã có GC?","GC chỉ quản lý bộ nhớ, dọn không theo lịch cố định. File, kết nối DB, socket cần Dispose ngay, dùng using để chắc chắn kể cả khi lỗi."],
  ["Program.cs làm gì?","Tạo builder, đăng ký service qua builder.Services, gọi Build(), rồi cấu hình middleware và endpoint trên app, cuối cùng app.Run()."],
  ["builder.Services và app khác nhau thế nào?","builder.Services: đăng ký DI, trước Build(). app: cấu hình pipeline middleware, sau Build()."],
  ["Transient, Scoped, Singleton","Mỗi lần resolve một instance mới; một instance mỗi request; một instance cho cả app."],
@@ -1213,11 +1224,22 @@ function inline(t) {
 }
 function mdToHtml(src) {
   const L = src.replace(/\r/g, "").split("\n"), out = [];
-  const isBlock = x => /^(```|#{2,4} |> |\||[-*] |\d+\. )/.test(x);
+  const isBlock = x => /^(```|#{2,4} |> |\||[-*] |\d+\. |:::)/.test(x);
   let i = 0;
   while (i < L.length) {
     const l = L[i];
-    if (/^```/.test(l)) {
+    if (/^:::details\b/.test(l)) {
+      const title = l.replace(/^:::details\s*/, "") || "Xem";
+      const buf = []; let depth = 0, fence = false; i++;
+      while (i < L.length) {
+        if (/^```/.test(L[i])) fence = !fence;
+        if (!fence && /^:::details\b/.test(L[i])) depth++;
+        if (!fence && /^:::\s*$/.test(L[i])) { if (!depth) break; depth--; }
+        buf.push(L[i++]);
+      }
+      i++;
+      out.push(`<details class="sol"><summary>${inline(title)}</summary>${mdToHtml(buf.join("\n"))}</details>`);
+    } else if (/^```/.test(l)) {
       const buf = []; i++;
       while (i < L.length && !/^```/.test(L[i])) buf.push(L[i++]);
       i++;
