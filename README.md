@@ -8,7 +8,7 @@ Mỗi module có một bài học Markdown trong `lessons/<id>.md` (ví dụ `le
 
 Câu hỏi phỏng vấn của từng chương nằm ở `interview/<id>.md`, hiện ở cuối bài học. Mỗi file chia hai mục `## Junior` và `## Middle`; mỗi câu hỏi là một dòng `### Câu hỏi`, đáp án viết bằng Markdown ngay bên dưới.
 
-Cú pháp hỗ trợ: `##`/`###`/`####` tiêu đề, đoạn văn, `- ` danh sách, `1. ` danh sách số, bảng `| a | b |`, khối code ```` ``` ```` (dùng bốn dấu ```` ` ```` khi bên trong có khối code khác), `> ` hộp ghi chú, `**đậm**`, `` `code` ``, `[link](https://...)`, và khối lời giải ẩn:
+Cú pháp hỗ trợ: `##`/`###`/`####` tiêu đề, đoạn văn, `- ` danh sách, `1. ` danh sách số, bảng `| a | b |`, khối code ```` ``` ```` (dùng bốn dấu ```` ` ```` khi bên trong có khối code khác), `> ` hộp ghi chú (thêm `[!fe]`, `[!warn]`, `[!rule]` hoặc `[!iv]` ngay sau `> ` để có nhãn màu: Từ React/TS, Cẩn thận, Quy tắc, Phỏng vấn), `**đậm**`, `` `code` ``, `[link](https://...)`, và khối lời giải ẩn:
 
 ```
 :::details Code tham khảo
