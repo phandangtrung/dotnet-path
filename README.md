@@ -1,6 +1,6 @@
 # Lộ trình .NET backend
 
-Trang tự học ASP.NET Core cho dev React: lộ trình khoảng 23 tuần, bài học có Lab xây dần dự án Expense Tracker, bài tập, quiz, thẻ nhớ, phòng tập trung có bộ đếm giờ.
+Trang tự học ASP.NET Core cho dev React: lộ trình khoảng 25 tuần, bài học có Lab xây dần dự án Expense Tracker, bài tập, quiz, thẻ nhớ, phòng tập trung có bộ đếm giờ.
 
 ## Bài học
 
