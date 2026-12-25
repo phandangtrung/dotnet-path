@@ -240,6 +240,21 @@ footer{border-top:2px solid var(--line)}
 .notes .ncard .view-md>:first-child{margin-top:0}
 mark{background:var(--y);color:#111}
 @media(min-width:1100px){body.sn-r #v-lesson>.band{padding-right:372px}body.sn-l #v-lesson>.band{padding-left:372px}}
+.htimer{display:inline-flex;align-items:center;gap:6px;background:var(--y);color:#111;border:2px solid #111;border-radius:99px;padding:2px 4px 2px 12px;font-weight:700;text-decoration:none;max-width:320px}
+.htimer[hidden]{display:none}
+.htimer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.htimer .d{font-variant-numeric:tabular-nums}
+.htimer button{min-height:30px;padding:0 10px;border:0;border-radius:99px;background:#111;color:var(--y);font-size:13px}
+.focusbar{border:2px solid var(--ink);border-radius:10px;padding:14px 16px;margin-top:18px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.focusbar.live{background:var(--y);color:#111;border-color:#111}
+.focusbar.live a,.focusbar.live .mute{color:#111}
+.focusbar.live button{border-color:#111;color:#111;background:transparent}
+.focusbar select{flex:1 1 280px;width:auto;max-width:100%}
+.focusbar .d{font:700 28px/1 "JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.recall{border-top:1.5px solid var(--soft);margin-top:14px;padding-top:12px}
+.recall .rq{margin:12px 0}
+.recall .rq p{margin:0 0 6px;font-weight:700}
+.recall .ans button{min-height:40px;padding:6px 12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -255,7 +270,7 @@ mark{background:var(--y);color:#111}
     <a href="#notes" data-v="notes">Ghi chú</a>
     <a href="#career" data-v="career">Sẵn sàng đi làm</a>
   </nav>
-  <div class="me"><span id="hdrLevel">Cấp 1</span><b id="hdrXp">0 XP</b><span class="chip" id="hdrStreak">Chuỗi 0 ngày</span></div>
+  <div class="me"><a id="hdrTimer" class="htimer" hidden href="#today"><b class="d" id="htD">25:00</b><span id="htT"></span><button id="htP" type="button">Tạm dừng</button></a><span id="hdrLevel">Cấp 1</span><b id="hdrXp">0 XP</b><span class="chip" id="hdrStreak">Chuỗi 0 ngày</span></div>
 </div></header>
 
 <main>
@@ -279,8 +294,12 @@ mark{background:var(--y);color:#111}
       </div>
       <p class="cheer" id="cheer">Chưa cần hứng thú. Chỉ cần bấm bắt đầu, phần còn lại tự đến.</p>
       <div class="taskbox">
-        <label for="task">Phiên này mình sẽ làm</label>
-        <input type="text" id="task" list="taskList" placeholder="Ví dụ: Middleware đo thời gian request">
+        <label for="taskMod">Bài đang học</label>
+        <select id="taskMod"></select>
+        <label for="taskGoal" style="display:block;margin-top:8px">Mục tiêu của phiên</label>
+        <select id="taskGoal"></select>
+        <label for="task" class="sr">Việc tự ghi</label>
+        <input type="text" id="task" list="taskList" placeholder="Ghi việc bạn sẽ làm" style="margin-top:8px" hidden>
         <datalist id="taskList"></datalist>
       </div>
       <div class="row ctrl">
@@ -392,6 +411,7 @@ mark{background:var(--y);color:#111}
     <div class="row" style="justify-content:space-between"><a href="#roadmap" class="small">Về lộ trình</a><span class="small mute" id="lsMeta"></span></div>
     <h2 id="lsTitle" style="margin-top:12px"></h2>
     <div class="row" id="lsChips" style="margin-top:12px"></div>
+    <div class="focusbar" id="lsFocus"></div>
     <article class="lesson" id="lsBody"><p class="mute">Đang tải bài học…</p></article>
     <div class="lsend" id="lsEnd"></div>
     <div class="lsiv" id="lsIv"></div>
@@ -477,8 +497,11 @@ mark{background:var(--y);color:#111}
 <div class="ov" id="ovEnd"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="endT">
   <h3 id="endT">Xong một phiên</h3>
   <p id="endSum"></p>
+  <div id="endGoal"></div>
   <label for="endNote"><b>Một câu: bạn vừa hiểu thêm điều gì?</b></label>
   <textarea id="endNote" style="min-height:80px;font-family:inherit" placeholder="Ví dụ: Scoped service sống trong 1 request, nên DbContext là scoped."></textarea>
+  <label class="row small" id="endToNoteL" style="gap:8px;margin-top:6px"><input type="checkbox" id="endToNote" checked> <span>Thêm câu này vào ghi chú của bài</span></label>
+  <div class="recall" id="endRecall" hidden></div>
   <p style="margin-top:12px"><b>Mức tập trung</b></p>
   <div class="stars" id="endStars"></div>
   <div class="row" style="margin-top:18px"><button class="pri" id="endSave">Lưu và nghỉ</button><button id="endMore" hidden>Lưu và học tiếp 20 phút</button></div>
@@ -806,6 +829,7 @@ function route() {
   if (v === "career") renderCareer();
   if (v === "notes") renderNotes();
   drawSticky();
+  drawMini();
   if (v === "today") renderToday();
 }
 function go(v) { if (location.hash !== "#"+v) location.hash = v; else route(); scrollTo(0,0); }
@@ -831,14 +855,14 @@ function setPreset(id, mode = "focus") {
   T.preset = p.id; T.mode = mode; T.just5 = false;
   T.total = T.left = (mode === "focus" ? p.f : p.b) * 60;
   T.running = false; T.endAt = 0;
-  if (mode === "focus") { T.startAt = 0; T.leaves = 0; T.dist = []; }
+  if (mode === "focus") { T.startAt = 0; T.leaves = 0; T.dist = []; T.mod = ""; T.goal = ""; T.task = ""; }
   saveTimer(); drawTimer(true);
 }
 function startTimer() {
   if (T.running) { T.left = Math.max(0,(T.endAt-Date.now())/1000); T.running = false; saveTimer(); drawTimer(); ambient(false); return; }
   if (T.left <= 0) T.left = T.total;
   T.endAt = Date.now() + T.left*1000; T.running = true;
-  if (T.mode === "focus" && !T.startAt) { T.startAt = Date.now(); T.task = $("task").value.trim(); }
+  if (T.mode === "focus" && !T.startAt) { T.startAt = Date.now(); if (!T.task) T.task = $("task").value.trim(); }
   saveTimer(); drawTimer(true); ambient(true);
 }
 function just5() {
@@ -877,6 +901,7 @@ function drawTimer(force) {
   const stage = T.mode === "break" ? "b" : (p < .02 ? 0 : p < .5 ? 1 : p < .8 ? 2 : 3);
   if (force || stage !== cheerIdx) { if (!(T.just5 && stage === 0)) $("cheer").textContent = pick(CHEERS[stage]); cheerIdx = stage; }
   $("distList").innerHTML = T.dist.map(d => `<li>${esc(d)}</li>`).join("");
+  drawMini();
 }
 function openEnd(early) {
   const min = Math.max(1, Math.round(T.elapsed/60));
@@ -885,6 +910,14 @@ function openEnd(early) {
   $("endT").textContent = early ? "Dừng sớm vẫn tốt hơn không học" : (T.just5 ? "Bạn đã giữ lời. 5 phút xong." : "Xong một phiên");
   $("endMore").hidden = !T.just5;
   $("endNote").value = "";
+  const m = MODS.find(x => x.id === T.mod), g = T.goal || "";
+  let gh = T.task ? `<p class="small" style="margin-top:0">Mục tiêu: <b>${esc(T.task)}</b></p>` : "";
+  if (g.startsWith("ex:") && !P.ex[g.slice(3)]) gh += `<label class="row" style="gap:8px;margin-bottom:12px"><input type="checkbox" id="endDone"> <b>Mình đã xong bài tập này (+20 XP)</b></label>`;
+  if (g === "read" && m && !P.read[m.id]) gh += `<label class="row" style="gap:8px;margin-bottom:12px"><input type="checkbox" id="endDone"> <b>Mình đã đọc xong bài (+10 XP)</b></label>`;
+  $("endGoal").innerHTML = gh;
+  $("endToNoteL").hidden = !m;
+  $("endToNote").checked = SN.endToNote !== false;
+  buildRecall(m);
   stars = 4; drawStars();
   $("ovEnd").classList.add("on"); $("endNote").focus();
 }
@@ -892,14 +925,167 @@ function drawStars() { $("endStars").innerHTML = [1,2,3,4,5].map(n => `<button d
 async function saveEnd(more) {
   const min = Math.max(1, Math.round(T.elapsed/60));
   const gain = Math.round(min*mult());
-  const s = {id:"s"+Date.now().toString(36), day:today(new Date(T.startAt||Date.now())), start:T.startAt||Date.now()-min*60000, end:Date.now(), min, mode:"focus", task:T.task||$("task").value.trim(), note:$("endNote").value.trim().slice(0,400), leaves:T.leaves, dist:T.dist.slice(0,20), stars, score:Math.max(0,100-T.leaves*10-T.dist.length*5), from5:!!T.from5};
+  const note = $("endNote").value.trim().slice(0,400);
+  const s = {id:"s"+Date.now().toString(36), day:today(new Date(T.startAt||Date.now())), start:T.startAt||Date.now()-min*60000, end:Date.now(), min, mode:"focus", task:T.task||$("task").value.trim(), note, leaves:T.leaves, dist:T.dist.slice(0,20), stars, score:Math.max(0,100-T.leaves*10-T.dist.length*5), from5:!!T.from5};
+  if (T.mod) { s.mod = T.mod; s.goal = T.goal || ""; }
+  if (RC.items.length) s.rc = RC.right + "/" + RC.items.length;
   $("ovEnd").classList.remove("on");
   await saveSession(s);
   addXp(gain, `${min} phút tập trung`);
+  const done = $("endDone")?.checked, g = T.goal || "";
+  if (done && g.startsWith("ex:") && !P.ex[g.slice(3)]) setTimeout(() => { toggleEx(g.slice(3), true); route(); }, 1600);
+  if (done && g === "read" && T.mod && !P.read[T.mod]) { P.read[T.mod] = Date.now(); setTimeout(() => { addXp(10, "đọc xong bài học"); route(); }, 1600); }
+  SN.endToNote = $("endToNote").checked; saveSN();
+  if (note && T.mod && $("endToNote").checked) {
+    const d = new Date(), stamp = `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")} ${hhmm(d)}`;
+    const cur = noteOf(T.mod).replace(/\s+$/, "");
+    setNote(T.mod, (cur ? cur + "\n\n" : "") + `- **${stamp} · ${min} phút:** ${note}`);
+  }
   if (minutesOn(today()) >= P.goal && minutesOn(today()) - min < P.goal) setTimeout(() => toast("Đạt mục tiêu hôm nay. Mọi thứ thêm từ giờ là thưởng."), 3400);
   if (more) { T.mode = "focus"; T.just5 = false; T.from5 = true; T.total = T.left = 1200; T.startAt = 0; T.leaves = 0; T.dist = []; T.running = false; startTimer(); }
   else { T.from5 = false; setPreset(T.preset, "break"); if ($("autoBreak").checked) startTimer(); }
   renderToday();
+  if ($("v-lesson").classList.contains("on") && curLesson) renderLesson(curLesson);
+}
+
+/* ---------- Phiên gắn với bài học ---------- */
+function outcomes(id) {
+  const src = lessonCache[id]; if (!src) return [];
+  const mm = /^##\s*Sau bài này bạn sẽ\s*$([\s\S]*?)(?=^##\s|(?![\s\S]))/m.exec(src);
+  return mm ? mm[1].split("\n").filter(l => /^\s*[-*]\s+/.test(l)).map(l => l.replace(/^\s*[-*]\s+/, "").replace(/[`*]/g, "").trim()) : [];
+}
+function goalOpts(m) {
+  const o = [];
+  if (!P.read[m.id]) o.push(["read", "Đọc bài"]);
+  m.ex[0].forEach((t, i) => { if (!P.ex[m.id+"."+i]) o.push(["ex:"+m.id+"."+i, "Bài tập: " + t]); });
+  outcomes(m.id).forEach((t, i) => o.push(["out:"+i, "Nắm được: " + t]));
+  o.push(["iq", "Ôn câu phỏng vấn của chương"]);
+  if (P.read[m.id]) o.push(["review", "Đọc lại, ôn bài"]);
+  o.push(["free", "Việc khác (tự ghi)"]);
+  return o;
+}
+function goalText(mid, g, free) {
+  const m = MODS.find(x => x.id === mid);
+  if (!m || g === "free") return free || (m ? m.t : "");
+  if (g === "read") return "Đọc bài: " + m.t;
+  if (g === "iq") return "Ôn phỏng vấn: " + m.t;
+  if (g === "review") return "Ôn lại: " + m.t;
+  if (g.startsWith("ex:")) return EX.find(e => e.id === g.slice(3))?.t || m.t;
+  if (g.startsWith("out:")) return outcomes(mid)[+g.slice(4)] || m.t;
+  return m.t;
+}
+const optsHtml = (m, sel) => goalOpts(m).map(([v, t]) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(t)}</option>`).join("");
+const inSession = () => T.mode === "focus" && !!T.startAt;
+const modMinutes = id => SESS.filter(x => x.mod === id).reduce((a, x) => [a[0] + x.min, a[1] + 1], [0, 0]);
+async function ensureIv(id) {
+  if (ivCache[id] !== undefined) return;
+  try { const r = await fetch(`interview/${id}.md`); if (r.ok) ivCache[id] = parseIv(await r.text()); } catch {}
+}
+function beginSession(mid, goal, free, five) {
+  if (inSession()) {
+    if (T.running) { toast("Đang có một phiên chạy. Kết thúc phiên đó trước khi bắt đầu phiên mới."); return; }
+    T.mod = mid; T.goal = goal; T.task = goalText(mid, goal, free); startTimer(); return;
+  }
+  ctx();
+  if (T.mode !== "focus") setPreset(T.preset, "focus"); else if (!five) setPreset(T.preset, "focus");
+  T.mod = mid; T.goal = goal; T.task = goalText(mid, goal, free); $("task").value = goal === "free" ? (free || "") : "";
+  ensureIv(mid);
+  if (five) just5(); else startTimer();
+  toast(`Bắt đầu: ${T.task}`);
+}
+function drawMini() {
+  const live = inSession() || (T.mode === "break" && T.running);
+  const onToday = $("v-today").classList.contains("on");
+  const a = $("hdrTimer"); a.hidden = !live || onToday;
+  if (live) {
+    $("htD").textContent = fmt(T.left);
+    const m = MODS.find(x => x.id === T.mod);
+    $("htT").textContent = T.mode === "break" ? "Nghỉ" : (T.running ? "" : "Đang dừng · ") + (m ? m.t : T.task || "Tập trung");
+    $("htP").textContent = T.running ? "Tạm dừng" : "Tiếp tục";
+    a.href = T.mode === "focus" && m ? "#lesson-" + m.id : "#today";
+  }
+  const d = $("lsfD"); if (d) d.textContent = fmt(T.left);
+  const st = $("lsfS"); if (st) st.textContent = T.running ? "Tạm dừng" : "Tiếp tục";
+  const want = inSession() && T.mod === curLesson ? "live" : "idle";
+  if ($("lsFocus").dataset.state && $("lsFocus").dataset.state !== want && $("v-lesson").classList.contains("on")) renderLsFocus(MODS.find(x => x.id === curLesson));
+}
+function renderLsFocus(m) {
+  const box = $("lsFocus"); if (!m) return;
+  const [mn, cnt] = modMinutes(m.id);
+  const spent = mn ? `<span class="small mute">Đã học bài này ${mn} phút · ${cnt} phiên</span>` : "";
+  if (inSession() && T.mod === m.id) {
+    box.className = "focusbar live"; box.dataset.state = "live";
+    box.innerHTML = `<span class="d" id="lsfD">${fmt(T.left)}</span><span style="flex:1 1 220px"><b>Đang học:</b> ${esc(T.task || m.t)}<br><span class="small">Hết giờ sẽ hỏi bạn đã xong chưa, rồi kiểm tra nhanh 2 câu.</span></span>
+      <button id="lsfS">${T.running ? "Tạm dừng" : "Tiếp tục"}</button><button id="lsfE">Kết thúc sớm</button>`;
+    $("lsfS").onclick = () => startTimer();
+    $("lsfE").onclick = () => stopEarly();
+    return;
+  }
+  box.className = "focusbar"; box.dataset.state = "idle";
+  if (inSession()) {
+    const o = MODS.find(x => x.id === T.mod);
+    box.innerHTML = `<span>Đang có phiên ${T.running ? "chạy" : "tạm dừng"} cho ${o ? `<a href="#lesson-${o.id}">${esc(o.t)}</a>` : "việc khác"}.</span><button id="lsfMove">Chuyển phiên sang bài này</button>${spent}`;
+    $("lsfMove").onclick = () => { T.mod = m.id; T.goal = "review"; T.task = goalText(m.id, "review"); saveTimer(); renderLsFocus(m); drawMini(); };
+    return;
+  }
+  const preset = PRESETS.find(x => x.id === T.preset) || PRESETS[0];
+  box.innerHTML = `<label for="lsfG" class="small" style="flex-basis:100%"><b>Học bài này có bấm giờ.</b> Chọn mục tiêu cho phiên:</label>
+    <select id="lsfG">${optsHtml(m, P.read[m.id] ? goalOpts(m).find(o => o[0].startsWith("ex:"))?.[0] : "read")}</select>
+    <input type="text" id="lsfF" placeholder="Ghi việc bạn sẽ làm" hidden style="flex:1 1 220px;width:auto">
+    <button class="pri" id="lsfGo">Bắt đầu ${preset.f} phút</button><button id="lsf5">Chỉ 5 phút</button>${spent}`;
+  const sync = () => { $("lsfF").hidden = $("lsfG").value !== "free"; };
+  $("lsfG").onchange = sync; sync();
+  $("lsfGo").onclick = () => beginSession(m.id, $("lsfG").value, $("lsfF").value.trim(), false);
+  $("lsf5").onclick = () => beginSession(m.id, $("lsfG").value, $("lsfF").value.trim(), true);
+}
+/* Kiểm tra nhanh cuối phiên: quiz của chương, thiếu thì lấy câu phỏng vấn Junior để tự nhớ lại */
+let RC = {items:[], right:0, seen:{}};
+function buildRecall(m) {
+  RC = {items:[], right:0, seen:{}};
+  const box = $("endRecall");
+  if (!m) { box.hidden = true; box.innerHTML = ""; return; }
+  const qs = shuffle(QUIZ.filter(q => q.m === m.id)).slice(0, 2).map(q => ({k:"q", q}));
+  const ivs = shuffle((ivCache[m.id] || []).filter(x => x.l === "junior")).slice(0, 2 - qs.length).map(x => ({k:"iv", x}));
+  RC.items = qs.concat(ivs);
+  if (!RC.items.length) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = `<b>Kiểm tra nhanh: vừa học xong, nhớ được bao nhiêu?</b> <span class="small mute">Mỗi câu đúng +5 XP. Không bắt buộc.</span>` + RC.items.map((it, i) => it.k === "q"
+    ? `<div class="rq"><p>${md(it.q.q)}</p><div class="ans">${shuffle(it.q.a.map((_, j) => j)).map(j => `<button data-rc="${i}:${j}">${md(it.q.a[j])}</button>`).join("")}</div><div class="small" id="rcx${i}"></div></div>`
+    : `<div class="rq"><p>${inline(it.x.q)}</p><span class="small mute">Tự trả lời trong đầu, rồi mở đáp án.</span><div class="row" style="margin-top:6px"><button data-rv="${i}">Xem đáp án</button></div><div id="rcx${i}"></div></div>`).join("");
+}
+function recallClick(e) {
+  const b = e.target.closest("[data-rc]");
+  if (b) {
+    const [i, j] = b.dataset.rc.split(":").map(Number); if (RC.seen[i]) return; RC.seen[i] = 1;
+    const it = RC.items[i], ok = j === 0;
+    b.closest(".ans").querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.rc === i + ":0") x.classList.add("ok"); });
+    if (!ok) b.classList.add("no");
+    $("rcx"+i).innerHTML = (ok ? "<b>Đúng.</b> " : "<b>Chưa đúng.</b> ") + md(it.q.x);
+    if (ok) { RC.right++; addXp(5, "nhớ bài"); }
+    return;
+  }
+  const r = e.target.closest("[data-rv]");
+  if (r) { const i = +r.dataset.rv; r.parentElement.remove(); $("rcx"+i).innerHTML = `<div class="lesson small">${mdToHtml(RC.items[i].x.a)}</div><div class="row" style="margin-top:6px"><button data-rk="${i}:1">Mình nhớ được</button><button data-rk="${i}:0" class="ghost">Chưa nhớ</button></div>`; return; }
+  const k = e.target.closest("[data-rk]");
+  if (k) { const [i, v] = k.dataset.rk.split(":").map(Number); if (RC.seen[i]) return; RC.seen[i] = 1; k.parentElement.innerHTML = v ? "<b>Tốt.</b>" : "<span class='mute'>Ghi lại vào note để ôn sau nhé.</span>"; if (v) { RC.right++; addXp(5, "nhớ bài"); } }
+}
+function fillTodayGoal(mid, goal) {
+  const sel = $("taskMod");
+  if (!sel.options.length) sel.innerHTML = PHASES.map(ph => `<optgroup label="${esc(ph.n)}">${MODS.filter(m => m.ph === ph.id).map(m => `<option value="${m.id}">${esc(m.t)}</option>`).join("")}</optgroup>`).join("");
+  if (mid) sel.value = mid; else if (!sel.value || inSession()) sel.value = T.mod || curMod().id;
+  const m = MODS.find(x => x.id === sel.value) || curMod();
+  const keep = goal || (inSession() && T.mod === m.id && T.goal) || $("taskGoal").dataset.mod === m.id && $("taskGoal").value;
+  $("taskGoal").innerHTML = optsHtml(m, keep || (P.read[m.id] ? goalOpts(m).find(o => o[0].startsWith("ex:"))?.[0] : "read"));
+  $("taskGoal").dataset.mod = m.id;
+  if (lessonCache[m.id] === undefined && !fillTodayGoal.busy) { fillTodayGoal.busy = 1; fetch(`lessons/${m.id}.md`).then(r => r.ok ? r.text() : null).then(t => { fillTodayGoal.busy = 0; if (t) { lessonCache[m.id] = t; if ($("taskMod").value === m.id) fillTodayGoal(); } }).catch(() => { fillTodayGoal.busy = 0; }); }
+  $("task").hidden = $("taskGoal").value !== "free";
+  sel.disabled = $("taskGoal").disabled = inSession();
+}
+function applyTodayGoal() {
+  T.mod = $("taskMod").value; T.goal = $("taskGoal").value;
+  T.task = goalText(T.mod, T.goal, $("task").value.trim());
+  if (!lessonCache[T.mod]) fetch(`lessons/${T.mod}.md`).then(r => r.ok ? r.text() : undefined).then(t => { if (t) lessonCache[T.mod] = t; }).catch(() => {});
+  ensureIv(T.mod);
 }
 
 /* ambient + chime (Web Audio, chỉ bật sau khi bấm) */
@@ -936,8 +1122,9 @@ function renderToday() {
   $("stXpBar").style.width = ((P.xp - xpFor(l))/(xpFor(l+1)-xpFor(l))*100) + "%";
   const cm = curMod(), nx = EX.filter(e => !P.ex[e.id]).slice(0,3);
   const readLi = !P.read[cm.id] ? `<li><span><a href="#lesson-${cm.id}"><b>Đọc bài: ${esc(cm.t)}</b></a><br><span class="small mute">Đọc trước rồi làm bài tập, khoảng 20 đến 30 phút</span></span><a class="btn" href="#lesson-${cm.id}">Đọc</a></li>` : "";
-  $("nextList").innerHTML = readLi + (nx.length ? nx.map(e => { const mm = MODS.find(x => x.id === e.m); return `<li><input type="checkbox" data-ex="${e.id}" id="n-${e.id}" aria-label="Đánh dấu xong"><span><label for="n-${e.id}">${esc(e.t)}</label><br><span class="small mute">${esc(mm.t)}</span></span><button data-focus="${esc(e.t)}">Bấm giờ</button></li>`; }).join("") : "<li>Bạn đã làm xong mọi bài tập. Giờ là lúc ứng tuyển.</li>");
+  $("nextList").innerHTML = readLi + (nx.length ? nx.map(e => { const mm = MODS.find(x => x.id === e.m); return `<li><input type="checkbox" data-ex="${e.id}" id="n-${e.id}" aria-label="Đánh dấu xong"><span><label for="n-${e.id}">${esc(e.t)}</label><br><span class="small mute">${esc(mm.t)}</span></span><button data-focus="ex:${e.id}">Bấm giờ</button></li>`; }).join("") : "<li>Bạn đã làm xong mọi bài tập. Giờ là lúc ứng tuyển.</li>");
   $("taskList").innerHTML = EX.filter(e => !P.ex[e.id]).slice(0,12).map(e => `<option value="${esc(e.t)}">`).join("");
+  fillTodayGoal();
   renderDaily();
   const days = [...Array(7)].map((_,i) => { const d = new Date(); d.setDate(d.getDate()-6+i); return d; });
   const mins = days.map(d => minutesOn(today(d))), mx = Math.max(P.goal, ...mins);
@@ -1003,7 +1190,7 @@ function modHtml(m, open) {
     <div class="row" style="margin-top:10px">
       <a class="btn pri" href="#lesson-${m.id}">${P.read[m.id] ? "Đọc lại bài học" : "Đọc bài học"}</a>
       ${QUIZ.some(q => q.m === m.id) ? `<button data-quizm="${m.id}">Quiz module này</button>` : ""}
-      <button data-focus="${esc(m.t)}">Bấm giờ học</button>
+      <button data-focus="mod:${m.id}">Bấm giờ học</button>
       <button data-ask="${m.id}">Hỏi mentor</button>
     </div>
   </div></div></details>`;
@@ -1070,6 +1257,7 @@ async function renderLesson(id) {
   drawLessonEnd(m);
   loadIv(m);
   drawSticky();
+  renderLsFocus(m);
   if (lessonCache[id] === undefined) {
     $("lsBody").innerHTML = `<p class="mute">Đang tải bài học…</p>`;
     try { const r = await fetch(`lessons/${id}.md`); if (!r.ok) throw new Error(r.status); lessonCache[id] = await r.text(); }
@@ -1077,6 +1265,7 @@ async function renderLesson(id) {
   }
   if (curLesson !== id) return;
   $("lsBody").innerHTML = `<div class="bridge"><b>Cầu nối từ React</b>${esc(m.br)}</div>` + mdToHtml(lessonCache[id]);
+  if (!inSession()) renderLsFocus(m);
 }
 /* Câu hỏi phỏng vấn theo chương: interview/<id>.md, các mục "## Junior" / "## Middle", mỗi câu là "### Câu hỏi" */
 const ivCache = {};
@@ -1130,7 +1319,7 @@ function drawLessonEnd(m) {
     <div class="row" style="margin-top:12px">
       <button class="pri" id="lsRead" ${read ? "disabled" : ""}>${read ? "Đã đọc xong" : "Đánh dấu đã đọc (+10 XP)"}</button>
       ${QUIZ.some(q => q.m === m.id) ? `<button data-quizm="${m.id}">Làm quiz</button>` : ""}
-      <button data-focus="${esc(todo || m.t)}">Bấm giờ làm bài tập</button>
+      ${todo !== undefined ? `<button data-lsex="${m.id}">Bấm giờ làm bài tập</button>` : ""}
     </div>`;
   $("lsNav").innerHTML = `${prev ? `<a href="#lesson-${prev.id}">Bài trước: ${esc(prev.t)}</a>` : "<span></span>"}${next ? `<a href="#lesson-${next.id}">Bài sau: ${esc(next.t)}</a>` : ""}`;
   $("lsRead").onclick = () => { P.read[m.id] = Date.now(); addXp(10, "đọc xong bài học"); renderLesson(m.id); };
@@ -1374,8 +1563,12 @@ function bind() {
   addEventListener("hashchange", route);
   $("modes").innerHTML = PRESETS.map(p => `<button data-p="${p.id}">${p.l}</button>`).join("");
   $("modes").onclick = e => { const b = e.target.closest("[data-p]"); if (!b) return; if (T.running && T.mode === "focus" && !confirmSwitch()) return; setPreset(b.dataset.p); ambient(false); };
-  $("btnStart").onclick = () => { ctx(); startTimer(); };
-  $("btnFive").onclick = () => { ctx(); just5(); };
+  $("btnStart").onclick = () => { ctx(); if (T.mode === "focus" && !T.startAt) applyTodayGoal(); startTimer(); fillTodayGoal(); };
+  $("btnFive").onclick = () => { ctx(); if (!inSession()) applyTodayGoal(); just5(); fillTodayGoal(); };
+  $("taskMod").onchange = () => fillTodayGoal();
+  $("taskGoal").onchange = () => { $("task").hidden = $("taskGoal").value !== "free"; };
+  $("htP").onclick = e => { e.preventDefault(); e.stopPropagation(); ctx(); startTimer(); };
+  $("endRecall").addEventListener("click", recallClick);
   $("btnStop").onclick = stopEarly;
   $("btnReset").onclick = () => { setPreset(T.preset); ambient(false); document.title = "Lộ trình .NET backend"; };
   const addDist = () => { const v = $("distIn").value.trim(); if (!v) return; T.dist.push(v.slice(0,120)); $("distIn").value = ""; saveTimer(); drawTimer(); toast("Đã cất ý nghĩ đó. Quay lại bài nhé."); };
@@ -1423,7 +1616,12 @@ function bind() {
     const nd = e.target.closest("[data-ndone]"); if (nd) { nEdit = null; persist(); renderNotes(); toast("Đã lưu ghi chú"); return; }
     const ivl = e.target.closest("[data-ivl]"); if (ivl) { ivLevel = ivl.dataset.ivl; const m = MODS.find(mm => mm.id === curLesson); if (m) drawIv(m); return; }
     const ivm = e.target.closest("[data-ivmentor]"); if (ivm) { const m = MODS.find(mm => mm.id === ivm.dataset.ivmentor); mMode = "interview"; chat = []; drawModes(); drawChat(); $("mIn").value = `Phỏng vấn mình về chương “${m.t}”. Bắt đầu với 3 câu mức Junior, nếu mình trả lời tốt thì chuyển sang mức Middle.`; go("mentor"); return; }
-    const f = e.target.closest("[data-focus]"); if (f) { $("task").value = f.dataset.focus; go("today"); setTimeout(() => $("btnStart").focus(), 50); return; }
+    const f = e.target.closest("[data-focus]"); if (f) {
+      const v = f.dataset.focus, mid = v.startsWith("ex:") ? v.slice(3).split(".")[0] : v.slice(4);
+      if (!inSession()) fillTodayGoal(mid, v.startsWith("ex:") ? v : undefined);
+      go("today"); setTimeout(() => $("btnStart").focus(), 50); return;
+    }
+    const lx = e.target.closest("[data-lsex]"); if (lx) { const m = MODS.find(x => x.id === lx.dataset.lsex), k = m.ex[0].findIndex((_, i) => !P.ex[m.id+"."+i]); beginSession(m.id, "ex:"+m.id+"."+k, "", false); scrollTo({top:0, behavior:"smooth"}); return; }
     const q = e.target.closest("[data-quizm]"); if (q) { ptab = "quiz"; qz.filter = q.dataset.quizm; quizOptions(); buildQuiz(); go("practice"); return; }
     const a = e.target.closest("[data-ask]"); if (a) { const m = MODS.find(x => x.id === a.dataset.ask); mMode = "explain"; chat = []; drawModes(); drawChat(); $("mIn").value = `Tóm tắt module “${m.t}” cho mình: 5 ý quan trọng nhất và lỗi junior hay mắc.`; go("mentor"); return; }
     const j = e.target.closest("[data-jump]"); if (j) { e.preventDefault(); $("ph-"+j.dataset.jump)?.scrollIntoView({behavior:"smooth"}); return; }
@@ -1440,7 +1638,7 @@ function bind() {
       else if (act === "quiz-out") { ptab = "quiz"; qz.filter = "out"; quizOptions(); buildQuiz(); go("practice"); }
       else if (act === "quiz") { ptab = "quiz"; qz.filter = "cur"; quizOptions(); buildQuiz(); go("practice"); }
       else if (act === "trans") { ptab = "trans"; go("practice"); }
-      else if (act === "short") { setPreset("15"); $("task").value = EX.find(x => !P.ex[x.id])?.t || ""; startTimer(); }
+      else if (act === "short") { if (inSession()) { toast("Bạn đang có một phiên rồi."); return; } setPreset("15"); const nx = EX.find(x => !P.ex[x.id]); if (nx) fillTodayGoal(nx.m, "ex:"+nx.id); applyTodayGoal(); startTimer(); fillTodayGoal(); }
       else go(act);
     };
   };
