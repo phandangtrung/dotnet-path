@@ -1,6 +1,6 @@
 # Lộ trình .NET backend
 
-Trang tự học ASP.NET Core cho dev React: lộ trình khoảng 25 tuần, bài học có Lab xây dần dự án Expense Tracker, bài tập, quiz, thẻ nhớ, phòng tập trung có bộ đếm giờ.
+Trang tự học ASP.NET Core cho dev React: lộ trình khoảng 26 tuần, bài học có Lab xây dần dự án Expense Tracker, bài tập, quiz, thẻ nhớ, phòng tập trung có bộ đếm giờ.
 
 ## Bài học
 
@@ -8,7 +8,19 @@ Mỗi module có một bài học Markdown trong `lessons/<id>.md` (ví dụ `le
 
 Câu hỏi phỏng vấn của từng chương nằm ở `interview/<id>.md`, hiện ở cuối bài học. Mỗi file chia hai mục `## Junior` và `## Middle`; mỗi câu hỏi là một dòng `### Câu hỏi`, đáp án viết bằng Markdown ngay bên dưới.
 
-Cú pháp hỗ trợ: `##`/`###` tiêu đề, đoạn văn, `- ` danh sách, `1. ` danh sách số, bảng `| a | b |`, khối code ```` ``` ````, `> ` hộp ghi chú, `**đậm**`, `` `code` ``, `[link](https://...)`.
+Cú pháp hỗ trợ: `##`/`###`/`####` tiêu đề, đoạn văn, `- ` danh sách, `1. ` danh sách số, bảng `| a | b |`, khối code ```` ``` ```` (dùng bốn dấu ```` ` ```` khi bên trong có khối code khác), `> ` hộp ghi chú, `**đậm**`, `` `code` ``, `[link](https://...)`, và khối lời giải ẩn:
+
+```
+:::details Code tham khảo
+nội dung Markdown, có thể chứa code
+:::
+```
+
+## Nội dung
+
+33 module trong 10 giai đoạn: C# cho người viết TypeScript, nền tảng ASP.NET Core, DI và cấu hình, SQL và EF Core, kiểm thử, sẵn sàng production (log, lỗi, cache, job nền, upload, rate limit, health check), kiến trúc (Clean Architecture, design pattern, CQRS), Web API và bảo mật (OpenAPI, React, JWT, Minimal API), làm việc nhóm, Docker và CI/CD, chuẩn bị phỏng vấn.
+
+Bài học theo khung: mục tiêu → lý thuyết → Thử ngay → Lỗi hay gặp → Lab → Tự kiểm tra → Đọc thêm. 32 Lab nối tiếp nhau xây dự án **Expense Tracker** (ASP.NET Core API + React) từ app console tới bản deploy có CI/CD, dùng làm dự án chính trong CV.
 
 - Trên claude.ai: tiến độ lưu vào tài khoản Claude, có Mentor AI.
 - Trên GitHub Pages: tiến độ lưu vào Firestore (Firebase), đăng nhập bằng Google. Mentor AI không chạy ở đây.

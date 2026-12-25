@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lộ trình .NET backend</title>
-<meta name="claude:search" content="Ứng dụng tự học ASP.NET Core cho lập trình viên React muốn ứng tuyển backend .NET junior. Có lộ trình khoảng 25 tuần theo module, bài học đọc được cho từng module kèm code mẫu, bài tập có thể đánh dấu, quiz, thẻ nhớ lặp lại ngắt quãng, bài dịch code JavaScript sang C#, câu hỏi phỏng vấn Junior và Middle theo từng chương, mentor AI và phòng tập trung với bộ đếm Pomodoro, điểm XP, chuỗi ngày và huy hiệu. Giao diện trắng đen, mảng xám bê tông và một điểm nhấn vàng.">
+<meta name="claude:search" content="Ứng dụng tự học ASP.NET Core cho lập trình viên React muốn ứng tuyển backend .NET junior. Có lộ trình khoảng 26 tuần theo module, bài học đọc được cho từng module kèm code mẫu, bài tập có thể đánh dấu, quiz, thẻ nhớ lặp lại ngắt quãng, bài dịch code JavaScript sang C#, câu hỏi phỏng vấn Junior và Middle theo từng chương, mentor AI và phòng tập trung với bộ đếm Pomodoro, điểm XP, chuỗi ngày và huy hiệu. Giao diện trắng đen, mảng xám bê tông và một điểm nhấn vàng.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -378,7 +378,7 @@ mark{background:var(--y);color:#111}
   <div class="band"><div class="wrap">
     <div class="rhead">
       <div>
-        <h2>25 tuần từ React sang backend .NET junior</h2>
+        <h2>26 tuần từ React sang backend .NET junior</h2>
         <p class="mute" style="max-width:70ch">Theo đúng thứ tự 34 section của khoá “ASP.NET Core 10 True Ultimate Guide”, nhưng rút gọn phần bạn đã biết (HTML, view, frontend), dạy C# qua so sánh với TypeScript, thay Angular bằng React, và thêm phần khoá không có mà nhà tuyển dụng hỏi: SQL, Docker, CI/CD, deploy. Nhịp gợi ý: 60 đến 90 phút mỗi ngày.</p>
       </div>
       <div><div class="big" id="rmPct">0%</div><div class="mute">bài tập đã xong (<span id="rmCount">0/0</span>)</div></div>
@@ -614,13 +614,15 @@ const PHASES = [
   {id:"w4", t:"Minimal API", sec:["30"], br:"≈ Express hoặc Fastify thuần: ít nghi lễ, nhanh. Phỏng vấn hay hỏi khi nào chọn Minimal API, khi nào chọn controller.", learn:["MapGet, MapPost, MapGroup","TypedResults, endpoint filter","Validation và DI trong Minimal API","So sánh với controller","Module endpoint, [AsParameters], metadata OpenAPI","Unit test handler tĩnh, sống chung với controller"], ex:[
     ["Viết lại Cities API bằng Minimal API trong một project mới","Thêm endpoint filter để validate","Viết một đoạn ngắn so sánh hai cách","Lab 28: reports, budgets, notifications bằng Minimal API"]], out:"Nắm được cả hai kiểu API."}
  ]},
- {id:"p10", n:"Sẵn sàng đi làm", w:"Tuần 23–25", sec:"Section 32 (Practical test) + phần ngoài khoá", why:"Khoá dừng ở code. Nhà tuyển dụng muốn thấy app chạy thật, có CI và có người đã từng bảo vệ code của mình.", mods:[
-  {id:"j1", t:"Dự án chính: Stock Trading", sec:["Bonus"], br:"Dự án portfolio của khoá: tìm cổ phiếu, giá trực tiếp, đặt lệnh mua bán, lịch sử lệnh, đăng nhập. Bạn làm thêm frontend React để nổi bật.", learn:["Ghép tất cả: Clean Architecture, EF Core, Identity, Serilog, test","Giá trực tiếp qua WebSocket của Finnhub hoặc SignalR","README tốt: ảnh chụp, sơ đồ kiến trúc, cách chạy"], ex:[
-    ["Hoàn thành tính năng: tìm kiếm, mua bán, lịch sử lệnh, đăng nhập","Đạt ít nhất 20 unit test và 3 integration test","Viết README có sơ đồ kiến trúc và ảnh chụp"]], out:"Repo GitHub công khai, sạch, có test."},
-  {id:"j2", t:"Docker, CI/CD và deploy", sec:["Ngoài khoá"], br:"Bạn có thể đã deploy FE lên Vercel. Backend cần thêm DB, biến môi trường và một image chạy được.", learn:["Dockerfile multi-stage cho .NET","docker compose: API + SQL Server","GitHub Actions: build và test mỗi PR","Deploy lên Azure App Service, Render hoặc Railway"], ex:[
-    ["Viết Dockerfile và docker-compose.yml chạy được bằng một lệnh","GitHub Actions chạy dotnet test cho mỗi PR","Deploy và gắn link demo vào README"]], out:"Link demo chạy thật trong CV."},
-  {id:"j3", t:"Practical test và phỏng vấn", sec:["32"], br:"Giống vòng take-home cho FE, nhưng người chấm nhìn cấu trúc, test và xử lý lỗi nhiều hơn giao diện.", learn:["Làm bài practical test của khoá trong giới hạn 3 giờ","Luyện 16 câu phỏng vấn ở trang Sẵn sàng đi làm","Phỏng vấn thử với Mentor AI 3 lần","CV 1 trang: nhấn mạnh full-stack React + .NET"], ex:[
-    ["Làm practical test có bấm giờ 3 tiếng","3 buổi phỏng vấn thử với Mentor AI, mỗi buổi đạt trung bình từ 7/10","Gửi CV tới ít nhất 10 vị trí .NET junior"]], out:"Bắt đầu ứng tuyển."}
+ {id:"p10", n:"Sẵn sàng đi làm", w:"Tuần 23–26", sec:"Section 32 (Practical test) + phần ngoài khoá", why:"Khoá dừng ở code. Nhà tuyển dụng muốn thấy app chạy thật, có CI và có người đã từng bảo vệ code của mình.", mods:[
+  {id:"k1", t:"Git và làm việc nhóm", sec:["bổ sung"], br:"Bạn đã dùng Git hằng ngày ở FE. Bài này nói về những thứ khiến Junior trông như đã đi làm lâu: branch gọn, pull request dễ review, phản hồi review đúng cách. .editorconfig + dotnet format ≈ Prettier + ESLint.", learn:["GitHub Flow, Git Flow, trunk-based","Conventional Commits; merge, squash, rebase","Conflict trong .NET: csproj, migration EF Core, file sinh tự động","Pull request và code review hai chiều","editorconfig, dotnet format, Definition of Done, Semantic Versioning"], ex:[
+    ["Tự tạo và giải một conflict giữa hai branch","Gộp 3 commit wip bằng git rebase -i","Đọc review của một pull request trong dotnet/aspnetcore","Lab 29: bảo vệ main, mẫu PR và issue, dotnet format, 3 PR theo ticket, release v1.0.0"]], out:"Repo có quy trình như một team thật."},
+  {id:"j2", t:"Docker, CI/CD và deploy", sec:["Ngoài khoá"], br:"Bạn có thể đã deploy FE lên Vercel. Backend cần thêm DB, migration, bí mật và một image chạy được; CI/CD lo phần còn lại.", learn:["Dockerfile multi-stage, cache layer, user không phải root","docker compose: API, SQL Server, Redis, Seq, healthcheck, volume","Migration bundle thay cho Migrate() lúc khởi động","CI: format, build, test với SQL Server thật, contract OpenAPI, frontend","CD: image tag theo SHA lên GHCR, deploy tự động","Forwarded headers, health check, log và bí mật khi chạy thật"], ex:[
+    ["Viết Dockerfile và đo kích thước image sdk so với aspnet","Đổi Server=db thành localhost trong compose và đọc lỗi","Tạo migration bundle và chạy vào DB local","Lab 30: Dockerfile, compose, migration bundle, dữ liệu demo","Lab 31: CI đầy đủ, CD và link demo"]], out:"Merge là tự động deploy; link demo chạy thật trong CV."},
+  {id:"j1", t:"Hoàn thiện Expense Tracker cho CV", sec:["Bonus"], br:"Giống polish một dự án FE trước khi đưa vào portfolio, nhưng người xem nhìn README, test, kiến trúc và lịch sử commit nhiều hơn giao diện.", learn:["Tổng kết những gì đã xây qua 31 lab","README nhà tuyển dụng đọc trong 2 phút, sơ đồ Mermaid","ADR: ghi lại quyết định kỹ thuật","Danh sách rà soát repo và demo","Kể về dự án: 30 giây, 2 phút, đào sâu","Tuỳ chọn: Stock Trading với SignalR"], ex:[
+    ["Viết 3 ADR cho các quyết định đã cân nhắc","Ghi âm phần giới thiệu dự án 2 phút","Lab 32: README, ảnh chụp, ADR, rà soát, release, ghim repo"]], out:"Dự án chính trong CV, giải thích được mọi quyết định."},
+  {id:"j3", t:"Practical test và phỏng vấn", sec:["32"], br:"Giống vòng take-home cho FE, nhưng người chấm nhìn cấu trúc, test và xử lý lỗi nhiều hơn giao diện.", learn:["Các vòng tuyển dụng .NET junior","Quy trình làm take-home 3 giờ và bảng tự chấm","Bài mẫu Library Loans API","Live coding và chủ đề kỹ thuật hay gặp","STAR, câu chuyện chuyển từ React sang .NET","CV một trang và kế hoạch ứng tuyển"], ex:[
+    ["Làm bài Library Loans API trong 3 giờ và tự chấm từ 12/16","Làm practical test của khoá có bấm giờ 3 tiếng","3 buổi phỏng vấn thử với Mentor AI, mỗi buổi đạt trung bình từ 7/10","Gửi CV tới ít nhất 10 vị trí .NET junior"]], out:"Bắt đầu ứng tuyển."}
  ]}
 ];
 const MODS = PHASES.flatMap(p => p.mods.map(m => ({...m, ph:p.id})));
@@ -714,6 +716,13 @@ const QUIZ = [
  ["w3","User A gọi GET khoản chi của user B nên nhận gì?",["404, nhờ lọc theo chủ sở hữu","200","403 kèm thông tin khoản chi","500"],"403 xác nhận tài nguyên tồn tại; 404 không lộ gì. Đây là lỗ hổng IDOR."],
  ["w3","Refresh token đã bị thu hồi lại được gửi lên. Server nên làm gì?",["Thu hồi cả họ token và buộc đăng nhập lại","Phát token mới như thường","Bỏ qua","Trả 500"],"Có thể token đã bị đánh cắp."],
  ["w4","Minimal API trả enum dạng số dù controller trả dạng chuỗi. Vì sao?",["Chỉ cấu hình AddJsonOptions cho controller, thiếu ConfigureHttpJsonOptions","Minimal API không hỗ trợ enum","Thiếu [ApiController]","Do OpenAPI"],"Hai kiểu có cấu hình JSON riêng."],
+ ["k1","Vì sao không nên rebase branch main dùng chung?",["Rebase viết lại lịch sử, người khác phải xử lý lại commit của họ","Vì rebase chậm","Vì GitHub không hỗ trợ","Vì sẽ mất code"],"Rebase thoải mái branch cá nhân; branch dùng chung thì merge."],
+ ["k1","Conflict ở file ModelSnapshot của EF Core nên xử lý thế nào?",["Lấy snapshot của main, xoá migration của mình rồi tạo lại","Sửa tay file snapshot","Xoá cả thư mục Migrations","Bỏ qua, EF tự sửa"],"Migration mới sẽ được sinh dựa trên model đã có thay đổi của người kia."],
+ ["k1","Lỡ commit API key lên GitHub, việc đầu tiên là gì?",["Đổi key ngay vì coi như đã lộ","Xoá commit","Đổi repo sang private","Không cần làm gì nếu xoá file"],"Bot quét GitHub liên tục; xoá lịch sử là bước sau."],
+ ["j2","Vì sao copy file .csproj và chạy dotnet restore trước khi copy code trong Dockerfile?",["Để layer restore được cache khi chỉ sửa code","Vì restore cần chạy trước COPY theo cú pháp","Để image nhỏ hơn","Vì publish yêu cầu"],"Mỗi lệnh là một layer; layer không đổi được dùng lại."],
+ ["j2","depends_on trong docker compose (không có healthcheck) đảm bảo gì?",["Chỉ đảm bảo container kia đã khởi động, chưa chắc đã sẵn sàng","Database đã nhận kết nối","Migration đã chạy","Không đảm bảo gì"],"Dùng condition: service_healthy kèm healthcheck."],
+ ["j2","Cách khuyến nghị để chạy migration EF Core khi deploy container là gì?",["Migration bundle chạy như một bước riêng trước app","Database.Migrate() trong Program.cs","Chạy dotnet ef trên production bằng tay","EnsureCreated()"],"Tránh nhiều instance cùng migrate và app cần quyền sửa schema."],
+ ["j3","Trong take-home 3 giờ, nên ưu tiên gì?",["Xong và đúng mọi yêu cầu bắt buộc, README chạy được","Áp dụng thật nhiều pattern","Giao diện đẹp","Làm hết phần nâng cao"],"Bài 5 yêu cầu đúng tốt hơn 8 yêu cầu mà 3 cái lỗi."],
  ["j2","Multi-stage Dockerfile cho .NET dùng để làm gì?",["Build bằng image SDK, chạy bằng image aspnet runtime nhỏ hơn","Chạy nhiều app","Debug","Tự scale"],"Image cuối nhỏ hơn và không chứa công cụ build."]
 ].map((r,i) => ({id:"q"+i, m:r[0], q:r[1], a:r[2], x:r[3]}));
 
@@ -730,6 +739,10 @@ const OUT = [
 ].map((r,i) => ({id:"o"+i, m:"out", code:r[0], q:"Đoạn code này in ra gì?", a:r[1], x:r[2]}));
 
 const CARDS = [
+ ["Dockerfile .NET tốt","Multi-stage (sdk → aspnet), copy csproj + restore trước, .dockerignore, USER $APP_UID, cổng 8080."],
+ ["Migration khi deploy","Bundle (dotnet ef migrations bundle) hoặc script idempotent; không Migrate() lúc khởi động khi nhiều instance."],
+ ["Conventional Commits","feat, fix, refactor, test, docs, chore, perf, ci. type(scope): mô tả ngắn thể mệnh lệnh."],
+ ["STAR","Situation, Task, Action (tôi đã làm gì), Result (có số liệu)."],
  ["Strategy + DI","Nhiều class cùng interface, inject IEnumerable<T> hoặc keyed service rồi chọn lúc chạy. Thêm cài đặt = thêm class."],
  ["MediatR pipeline","Send → Logging → Validation → Transaction → Handler. Thứ tự AddOpenBehavior = thứ tự bọc."],
  ["Lưu token trong SPA","Access token ngắn hạn trong bộ nhớ; refresh token trong cookie HttpOnly, Secure, SameSite, Path=/auth."],
@@ -1299,9 +1312,10 @@ function mdToHtml(src) {
     const l = L[i];
     if (/^:::details\b/.test(l)) {
       const title = l.replace(/^:::details\s*/, "") || "Xem";
-      const buf = []; let depth = 0, fence = false; i++;
+      const buf = []; let depth = 0, fence = ""; i++;
       while (i < L.length) {
-        if (/^```/.test(L[i])) fence = !fence;
+        const fm = L[i].match(/^`{3,}/);
+        if (fm && (!fence || (fm[0].length >= fence.length && !L[i].slice(fm[0].length).trim()))) fence = fence ? "" : fm[0];
         if (!fence && /^:::details\b/.test(L[i])) depth++;
         if (!fence && /^:::\s*$/.test(L[i])) { if (!depth) break; depth--; }
         buf.push(L[i++]);
@@ -1309,8 +1323,9 @@ function mdToHtml(src) {
       i++;
       out.push(`<details class="sol"><summary>${inline(title)}</summary>${mdToHtml(buf.join("\n"))}</details>`);
     } else if (/^```/.test(l)) {
-      const buf = []; i++;
-      while (i < L.length && !/^```/.test(L[i])) buf.push(L[i++]);
+      const tick = l.match(/^`+/)[0], buf = []; i++;
+      const closes = x => x.startsWith(tick) && /^`+\s*$/.test(x);   // đóng bằng ít nhất bấy nhiêu dấu `, như CommonMark
+      while (i < L.length && !closes(L[i])) buf.push(L[i++]);
       i++;
       out.push(`<div class="code"><button class="copy" data-copy>Sao chép</button><pre><code>${esc(buf.join("\n"))}</code></pre></div>`);
     } else if (/^#{2,4} /.test(l)) {
